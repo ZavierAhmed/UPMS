@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "schema": "upms_test_php_money_1795697486599",
+  "engine": "10.11.19-MariaDB",
+  "port": 3330,
+  "tables": 47,
+  "guards": 133,
+  "guardHash": "e43bcc7317b14896f5ac28c5187231e213f0fa4f6c54ad0d1356146c9697b6b0",
+  "ids": {
+    "item": "1",
+    "second": "2",
+    "client": "1",
+    "vendor": "2",
+    "employee": "1",
+    "production": "7",
+    "purchase": "8",
+    "single": "9",
+    "multiple": "10",
+    "discount": "11",
+    "automatic": "12",
+    "duplicate": "13",
+    "partialReceipt": "14",
+    "finalReceipt": "15",
+    "return": "17",
+    "refund": "18"
+  },
+  "date": "2026-11-26",
+  "checks": [
+    "Anonymous report denied",
+    "Supported rename result HTTP 409",
+    "A/B/C/F/H exact posted descriptions, single journal row and totals",
+    "Independent exact stock, client/vendor, cash and employee totals reconcile"
+  ],
+  "clientClosing": "120315.00",
+  "vendorClosing": "-2200.00",
+  "cashClosing": "1025800.00",
+  "employeeClosing": "800.00",
+  "expectedStock": {
+    "1": "9309",
+    "2": "8980",
+    "3": "990",
+    "4": "980"
+  },
+  "renameStatus": 409,
+  "phpClassification": "Unclassified; GST/NON_GST are not supported by PHP SimpleV1",
+  "allocations": "PHP has account-level receipts; document allocations exist only in the retained classified Node model"
+}

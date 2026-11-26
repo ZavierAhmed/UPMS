@@ -1,0 +1,8 @@
+{
+  "schema": "upms_test_p27c_classification_20261023_03",
+  "port": 3330,
+  "engine": "10.11.19-MariaDB",
+  "tables": 111,
+  "guards": 0,
+  "exitCode": 0
+}

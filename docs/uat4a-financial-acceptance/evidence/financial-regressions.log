@@ -1,0 +1,12 @@
+uath1-integration.mjs passed
+uath1c-integration.mjs passed
+uath1c-negative.mjs passed
+uat2-integration.mjs passed
+uat2-negative.mjs passed
+uat2-recovery.mjs passed
+uat2a-clearance-repro.mjs passed
+uat2a-core-http.mjs passed
+uat2a-extras-http.mjs passed
+uat2a-reference-http.mjs passed
+uat2a-current-http.mjs passed
+uat2a-stale-and-identity.mjs passed

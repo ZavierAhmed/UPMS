@@ -1,0 +1,7 @@
+{"event":"simple-entry.validation","reference":"412e6606-1aa9-4b4c-86de-d325702f4cbb","code":"INVALID_PARTY_KIND","fields":[]}
+{"event":"simple-entry.validation","reference":"3595c294-f675-4026-b4f3-cf63bc121882","code":"INVALID_DOCUMENT_KIND","fields":[]}
+{"event":"simple-entry.validation","reference":"e038a9ef-4f4c-4bdb-81ff-38f4208d0485","code":"INVALID_INPUT","fields":["form"]}
+{"event":"simple-entry.validation","reference":"a567c94d-60c3-431c-bba2-2a643f18f7f0","code":"INVALID_INPUT","fields":["form"]}
+{"event":"simple-entry.validation","reference":"acdfb687-bf6c-42b4-a2e0-918e98081f19","code":"INVALID_INPUT","fields":["form"]}
+{"event":"simple-entry.validation","reference":"a9731d7f-bea4-41cf-ab8e-d51a3c1117c1","code":"INVALID_DATE_RANGE","fields":[]}
+{"database":"upms_test_php_1795699186846","engine":"10.11.19-MariaDB","contracts":39,"ownerDatabaseAccessed":false}

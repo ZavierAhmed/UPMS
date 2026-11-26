@@ -1,0 +1,97 @@
+{
+  "results": [
+    {
+      "name": "challan-single",
+      "path": "/documents/9",
+      "passed": true,
+      "actualButton": "Print Delivery Note",
+      "databaseBacked": true
+    },
+    {
+      "name": "challan-multiple",
+      "path": "/documents/10",
+      "passed": true,
+      "actualButton": "Print Delivery Note",
+      "databaseBacked": true
+    },
+    {
+      "name": "challan-discount",
+      "path": "/documents/11",
+      "passed": true,
+      "actualButton": "Print Delivery Note",
+      "databaseBacked": true
+    },
+    {
+      "name": "customer-ledger",
+      "path": "/ledgers?party=1",
+      "passed": true,
+      "actualButton": "Print",
+      "databaseBacked": true
+    },
+    {
+      "name": "vendor-ledger",
+      "path": "/ledgers?party=2",
+      "passed": true,
+      "actualButton": "Print",
+      "databaseBacked": true
+    },
+    {
+      "name": "weekly",
+      "path": "/reports?report=hafta",
+      "passed": true,
+      "actualButton": "Print / Save as PDF",
+      "databaseBacked": true
+    },
+    {
+      "name": "employee-hafta",
+      "path": "/employee-hafta",
+      "passed": true,
+      "actualButton": "Print / Save as PDF",
+      "databaseBacked": true
+    },
+    {
+      "name": "stock",
+      "path": "/reports?report=stock",
+      "passed": true,
+      "actualButton": "Print",
+      "databaseBacked": true
+    },
+    {
+      "name": "movements",
+      "path": "/reports?report=movements",
+      "passed": true,
+      "actualButton": "Print",
+      "databaseBacked": true
+    },
+    {
+      "name": "company-transactions",
+      "path": "/company-transactions",
+      "passed": true,
+      "actualButton": "Print",
+      "databaseBacked": true
+    },
+    {
+      "name": "refund",
+      "path": "/documents/18",
+      "passed": true,
+      "actualButton": "Print / Save as PDF",
+      "databaseBacked": true
+    },
+    {
+      "name": "return",
+      "path": "/documents/17",
+      "passed": true,
+      "actualButton": "Print Return Acknowledgment",
+      "databaseBacked": true
+    },
+    {
+      "name": "posted-multipage",
+      "path": "/ledgers?party=3",
+      "passed": true,
+      "actualButton": "Print",
+      "databaseBacked": true
+    }
+  ],
+  "productionContacted": false,
+  "staticFixtures": false
+}

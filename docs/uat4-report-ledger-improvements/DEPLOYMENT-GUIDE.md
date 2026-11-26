@@ -11,3 +11,7 @@ After acceptance and separate owner deployment authorization:
 5. Perform authorized read-only smoke checks: challan, customer/vendor ledger, weekly statement, Hafta, expense, money, cheque and register PDF/Excel exports. Verify the approved logo, identity, custom numbers, totals and absence of browser metadata. Do not post synthetic transactions into production.
 
 Known packaging warning: the management vendor chunk exceeds Vite's advisory size threshold. The build succeeds; no mandatory runtime infrastructure was added. Use the existing release checks rather than treating a successful build as deployment permission.
+
+## UAT-4A follow-up
+
+The initial UAT-4 Partially Complete result above is preserved. Database-backed follow-up, fixes and remaining legacy-fixture limitation are recorded in [UAT-4A technical report](../uat4a-financial-acceptance/TECHNICAL-REPORT.md). UAT-4A remains Partially Complete; no deployment is authorized.

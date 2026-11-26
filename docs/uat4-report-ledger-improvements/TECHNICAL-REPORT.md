@@ -58,3 +58,7 @@ Before screenshots are explicitly named `before-reconstruction`: they reproduce 
 PDF text uses built-in Helvetica for the current Latin report data. Non-Latin item/customer names require an embedded Unicode font and additional acceptance. Test multipage table layout and selected A3 on the owner's printer before release. Native PDF-reader printing and Excel desktop visual inspection remain owner acceptance steps.
 
 The implementation is reviewable but the milestone must remain Partially Complete until every outstanding gate above passes. Final commit and remote verification are supplied in the chat handoff; run `git log -1` on the milestone branch to identify the artifact commit.
+
+## UAT-4A follow-up
+
+The initial UAT-4 Partially Complete result above is preserved. Database-backed follow-up, fixes and remaining legacy-fixture limitation are recorded in [UAT-4A technical report](../uat4a-financial-acceptance/TECHNICAL-REPORT.md). UAT-4A remains Partially Complete; no deployment is authorized.

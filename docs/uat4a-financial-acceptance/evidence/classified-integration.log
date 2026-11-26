@@ -1,0 +1,239 @@
+TAP version 13
+# Subtest: P2.5 isolated real MariaDB delivery challan and customer receivable acceptance
+    # Subtest: fresh schema and restricted immutable SQL source/journal rights
+    ok 1 - fresh schema and restricted immutable SQL source/journal rights
+      ---
+      duration_ms: 21.7133
+      type: 'test'
+      ...
+    # Subtest: new customers have two unverified ledger components and no inferred opening
+    ok 2 - new customers have two unverified ledger components and no inferred opening
+      ---
+      duration_ms: 328.1728
+      type: 'test'
+      ...
+    # Subtest: explicit independent policy gates and no-history authorization are required
+    ok 3 - explicit independent policy gates and no-history authorization are required
+      ---
+      duration_ms: 454.2527
+      type: 'test'
+      ...
+    # Subtest: draft revision, exact totals, direct Sales posting and annual numbering without approval
+    ok 4 - draft revision, exact totals, direct Sales posting and annual numbering without approval
+      ---
+      duration_ms: 73.645
+      type: 'test'
+      ...
+    # Subtest: insufficient stock, repeated-line aggregation and no administrator bypass leave no debit
+    ok 5 - insufficient stock, repeated-line aggregation and no administrator bypass leave no debit
+      ---
+      duration_ms: 133.4977
+      type: 'test'
+      ...
+    # Subtest: concurrent dispatch competition and exact-zero stock boundary
+    ok 6 - concurrent dispatch competition and exact-zero stock boundary
+      ---
+      duration_ms: 213.1519
+      type: 'test'
+      ...
+    # Subtest: quarantined and damaged quantities are unavailable to dispatch
+    ok 7 - quarantined and damaged quantities are unavailable to dispatch
+      ---
+      duration_ms: 124.1694
+      type: 'test'
+      ...
+    # Subtest: production and dispatch race on the same item with common stock locks
+    ok 8 - production and dispatch race on the same item with common stock locks
+      ---
+      duration_ms: 188.6307
+      type: 'test'
+      ...
+    # Subtest: purchased finished goods dispatch through the same stock projection and journals
+    ok 9 - purchased finished goods dispatch through the same stock projection and journals
+      ---
+      duration_ms: 200.492
+      type: 'test'
+      ...
+    # Subtest: category, unit precision, inactive item/unit and unsupported fields fail closed
+    ok 10 - category, unit precision, inactive item/unit and unsupported fields fail closed
+      ---
+      duration_ms: 53.439
+      type: 'test'
+      ...
+    # Subtest: shared monetary tie rounding and one classified customer debit without per-line tax fields
+    ok 11 - shared monetary tie rounding and one classified customer debit without per-line tax fields
+      ---
+      duration_ms: 89.3893
+      type: 'test'
+      ...
+    # Subtest: unknown customer opening, stale customer/item and date/period gates cannot post
+    ok 12 - unknown customer opening, stale customer/item and date/period gates cannot post
+      ---
+      duration_ms: 184.7762
+      type: 'test'
+      ...
+    # Subtest: posted source and official number immutable; linked correction has no effects
+    ok 13 - posted source and official number immutable; linked correction has no effects
+      ---
+      duration_ms: 94.3584
+      type: 'test'
+      ...
+    # Subtest: correction requires administrator exact version/hash approval and current authority
+    ok 14 - correction requires administrator exact version/hash approval and current authority
+      ---
+      duration_ms: 178.9099
+      type: 'test'
+      ...
+    # Subtest: approved price and physical-return requests never prematurely credit stock or receivables
+    ok 15 - approved price and physical-return requests never prematurely credit stock or receivables
+      ---
+      duration_ms: 149.0971
+      type: 'test'
+      ...
+    # Subtest: real stock, customer-journal and audit failures roll back every posting effect
+    ok 16 - real stock, customer-journal and audit failures roll back every posting effect
+      ---
+      duration_ms: 307.7454
+      type: 'test'
+      ...
+    # Subtest: durable idempotency, changed payload conflict and restart replay prevent duplicate effects
+    ok 17 - durable idempotency, changed payload conflict and restart replay prevent duplicate effects
+      ---
+      duration_ms: 1082.6418
+      type: 'test'
+      ...
+    # Subtest: real deadlock and lock-timeout retry preserve whole-transaction guards
+    ok 18 - real deadlock and lock-timeout retry preserve whole-transaction guards
+      ---
+      duration_ms: 4671.9645
+      type: 'test'
+      ...
+    # Subtest: actual lost COMMIT acknowledgement resolves to one stock/customer posting
+    ok 19 - actual lost COMMIT acknowledgement resolves to one stock/customer posting
+      ---
+      duration_ms: 106.5397
+      type: 'test'
+      ...
+    # Subtest: department APIs, financial field isolation, CSRF and safe query bounds
+    ok 20 - department APIs, financial field isolation, CSRF and safe query bounds
+      ---
+      duration_ms: 188.5002
+      type: 'test'
+      ...
+    # Subtest: itemized ledger paging, dates, references and immutable unpaid outstanding reconcile
+    ok 21 - itemized ledger paging, dates, references and immutable unpaid outstanding reconcile
+      ---
+      duration_ms: 402.4802
+      type: 'test'
+      ...
+    # Subtest: classification is mandatory and NON_GST rejects any charged GST
+    ok 22 - classification is mandatory and NON_GST rejects any charged GST
+      ---
+      duration_ms: 32.7352
+      type: 'test'
+      ...
+    # Subtest: GST opening remains pending after NON_GST authorization; each activation is explicit
+    ok 23 - GST opening remains pending after NON_GST authorization; each activation is explicit
+      ---
+      duration_ms: 67.9099
+      type: 'test'
+      ...
+    # Subtest: manual GST 10000 plus 1800 debits exactly 11800 after explicit amount review
+    ok 24 - manual GST 10000 plus 1800 debits exactly 11800 after explicit amount review
+      ---
+      duration_ms: 101.3583
+      type: 'test'
+      ...
+    # Subtest: GST amount is manually entered with no inferred percentage; zero is draft-only
+    ok 25 - GST amount is manually entered with no inferred percentage; zero is draft-only
+      ---
+      duration_ms: 118.1307
+      type: 'test'
+      ...
+    # Subtest: NON_GST posting affects only NON_GST balance and its version
+    ok 26 - NON_GST posting affects only NON_GST balance and its version
+      ---
+      duration_ms: 52.1852
+      type: 'test'
+      ...
+    # Subtest: simultaneous GST and NON_GST challans for one customer stay separated
+    ok 27 - simultaneous GST and NON_GST challans for one customer stay separated
+      ---
+      duration_ms: 279.6978
+      type: 'test'
+      ...
+    # Subtest: classified retry is durable and cannot reuse a key with changed confirmation
+    ok 28 - classified retry is durable and cannot reuse a key with changed confirmation
+      ---
+      duration_ms: 78.9676
+      type: 'test'
+      ...
+    # Subtest: GST and NON_GST race for the same stock with one winner and no negative stock
+    ok 29 - GST and NON_GST race for the same stock with one winner and no negative stock
+      ---
+      duration_ms: 127.4804
+      type: 'test'
+      ...
+    # Subtest: GST audit failure rolls back classified debit, both projections, number and stock
+    ok 30 - GST audit failure rolls back classified debit, both projections, number and stock
+      ---
+      duration_ms: 105.9387
+      type: 'test'
+      ...
+    # Subtest: legacy unclassified financial rows block migration and posting without being copied
+    ok 31 - legacy unclassified financial rows block migration and posting without being copied
+      ---
+      duration_ms: 38.8144
+      type: 'test'
+      ...
+    # Subtest: classified SQL constraints reject cross-ledger journal scope and bad arithmetic
+    ok 32 - classified SQL constraints reject cross-ledger journal scope and bad arithmetic
+      ---
+      duration_ms: 95.3727
+      type: 'test'
+      ...
+    # Subtest: prepost classification revision preserves snapshots and rejects stale posting
+    ok 33 - prepost classification revision preserves snapshots and rejects stale posting
+      ---
+      duration_ms: 85.0354
+      type: 'test'
+      ...
+    # Subtest: classification conversion remains a reviewable administrator request with no effects
+    ok 34 - classification conversion remains a reviewable administrator request with no effects
+      ---
+      duration_ms: 70.177
+      type: 'test'
+      ...
+    # Subtest: ledger selection is mandatory; Accounts sees both separated and Inventory sees neither
+    ok 35 - ledger selection is mandatory; Accounts sees both separated and Inventory sees neither
+      ---
+      duration_ms: 299.8158
+      type: 'test'
+      ...
+    # Subtest: live GST-entry authority is required and no unclassified projection is written
+    ok 36 - live GST-entry authority is required and no unclassified projection is written
+      ---
+      duration_ms: 201.3099
+      type: 'test'
+      ...
+    # Subtest: real browser draft/edit/direct dispatch, customer ledger, administrator correction review and mobile
+    ok 37 - real browser draft/edit/direct dispatch, customer ledger, administrator correction review and mobile
+      ---
+      duration_ms: 11636.1124
+      type: 'test'
+      ...
+    1..37
+ok 1 - P2.5 isolated real MariaDB delivery challan and customer receivable acceptance
+  ---
+  duration_ms: 23541.1774
+  type: 'test'
+  ...
+1..1
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25290.7509

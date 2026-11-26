@@ -1,0 +1,142 @@
+{
+  "passed": true,
+  "files": 15,
+  "pages": 31,
+  "results": [
+    {
+      "file": "challan-discount.pdf",
+      "pages": 1,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "challan-multiple.pdf",
+      "pages": 1,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "challan-single.pdf",
+      "pages": 1,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "company-transactions.pdf",
+      "pages": 5,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "customer-ledger.pdf",
+      "pages": 1,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "employee-hafta.pdf",
+      "pages": 1,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "gst-ledger.pdf",
+      "pages": 2,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "movements.pdf",
+      "pages": 5,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "non_gst-ledger.pdf",
+      "pages": 2,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "posted-multipage.pdf",
+      "pages": 3,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "refund.pdf",
+      "pages": 1,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "return.pdf",
+      "pages": 1,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "stock.pdf",
+      "pages": 1,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "vendor-ledger.pdf",
+      "pages": 1,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "weekly.pdf",
+      "pages": 5,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    }
+  ]
+}

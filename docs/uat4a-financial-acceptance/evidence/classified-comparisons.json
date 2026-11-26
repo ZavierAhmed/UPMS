@@ -1,0 +1,95 @@
+{
+  "passed": true,
+  "baselineCommit": "847b038835ebab3451622deb0e2673340a37e624",
+  "baselineSourceSha256": "f18286d9d8099f41e7d8d4646085a83442cd4bb3b0fd1844cbd897097d012f7a",
+  "comparisonCount": 13,
+  "comparisons": [
+    {
+      "schema": "upms_test_p27c_classification_20261023_03",
+      "customer": "1",
+      "classification": "GST",
+      "measure": "Entire baseline/current ledger, receipt and allocation response",
+      "passed": true
+    },
+    {
+      "schema": "upms_test_p27c_classification_20261023_03",
+      "customer": "1",
+      "classification": "GST",
+      "measure": "Independent SQL journal count/balance, effective receipts, allocations, net position and NON_GST tax isolation",
+      "passed": true
+    },
+    {
+      "schema": "upms_test_p27c_classification_20261023_03",
+      "customer": "1",
+      "classification": "NON_GST",
+      "measure": "Entire baseline/current ledger, receipt and allocation response",
+      "passed": true
+    },
+    {
+      "schema": "upms_test_p27c_classification_20261023_03",
+      "customer": "1",
+      "classification": "NON_GST",
+      "measure": "Independent SQL journal count/balance, effective receipts, allocations, net position and NON_GST tax isolation",
+      "passed": true
+    },
+    {
+      "schema": "upms_test_p27c_classification_20261023_03",
+      "measure": "All 80 financial/business table hashes unchanged by baseline/current reports",
+      "passed": true
+    },
+    {
+      "schema": "upms_test_p27c_receipts_20261023_02",
+      "customer": "1",
+      "classification": "GST",
+      "measure": "Entire baseline/current ledger, receipt and allocation response",
+      "passed": true
+    },
+    {
+      "schema": "upms_test_p27c_receipts_20261023_02",
+      "customer": "1",
+      "classification": "NON_GST",
+      "measure": "Entire baseline/current ledger, receipt and allocation response",
+      "passed": true
+    },
+    {
+      "schema": "upms_test_p27c_receipts_20261023_02",
+      "customer": "1",
+      "classification": "NON_GST",
+      "measure": "Independent SQL journal count/balance, effective receipts, allocations, net position and NON_GST tax isolation",
+      "passed": true
+    },
+    {
+      "schema": "upms_test_p27c_receipts_20261023_02",
+      "customer": "3",
+      "classification": "GST",
+      "measure": "Entire baseline/current ledger, receipt and allocation response",
+      "passed": true
+    },
+    {
+      "schema": "upms_test_p27c_receipts_20261023_02",
+      "customer": "3",
+      "classification": "GST",
+      "measure": "Independent SQL journal count/balance, effective receipts, allocations, net position and NON_GST tax isolation",
+      "passed": true
+    },
+    {
+      "schema": "upms_test_p27c_receipts_20261023_02",
+      "customer": "3",
+      "classification": "NON_GST",
+      "measure": "Entire baseline/current ledger, receipt and allocation response",
+      "passed": true
+    },
+    {
+      "schema": "upms_test_p27c_receipts_20261023_02",
+      "customer": "3",
+      "classification": "NON_GST",
+      "measure": "Independent SQL journal count/balance, effective receipts, allocations, net position and NON_GST tax isolation",
+      "passed": true
+    },
+    {
+      "schema": "upms_test_p27c_receipts_20261023_02",
+      "measure": "All 80 financial/business table hashes unchanged by baseline/current reports",
+      "passed": true
+    }
+  ]
+}

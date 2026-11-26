@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "classification": "GST",
+      "customer": "1",
+      "transactions": 9,
+      "paginationLimit": 1,
+      "noDuplicateRows": true,
+      "isolated": true,
+      "pdfDownloaded": true,
+      "excelDownloaded": true
+    },
+    {
+      "classification": "NON_GST",
+      "customer": "1",
+      "transactions": 14,
+      "paginationLimit": 1,
+      "noDuplicateRows": true,
+      "isolated": true,
+      "pdfDownloaded": true,
+      "excelDownloaded": true
+    }
+  ]
+}

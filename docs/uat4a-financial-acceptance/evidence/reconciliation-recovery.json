@@ -1,0 +1,678 @@
+{
+  "passed": true,
+  "baselineCommit": "847b038835ebab3451622deb0e2673340a37e624",
+  "baselineSourceSha256": "067fe9785259752db93cea2305a93610ff669d970ac82c566a6b02e5ee92c939",
+  "method": "Separate PHP processes execute original and current read projections against the same immutable guarded dataset, then an independently restored database; table hashes prove reads did not change business data",
+  "comparisons": [
+    {
+      "measure": "Entire original ledger response except added displayParticulars",
+      "partyId": "3",
+      "passed": true,
+      "transactions": 26
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "20",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "21",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "22",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "23",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "24",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "25",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "26",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "27",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "28",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "29",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "30",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "31",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "32",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "33",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "34",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "35",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "36",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "37",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "38",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "39",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "40",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "41",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "42",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "43",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "44",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "3",
+      "documentId": "45",
+      "passed": true
+    },
+    {
+      "measure": "Independent debit, credit, closing and transaction count",
+      "partyId": "3",
+      "passed": true
+    },
+    {
+      "measure": "Entire original ledger response except added displayParticulars",
+      "partyId": "1",
+      "passed": true,
+      "transactions": 10
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "1",
+      "documentId": "5",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "1",
+      "documentId": "9",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "1",
+      "documentId": "10",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "1",
+      "documentId": "11",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "1",
+      "documentId": "12",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "1",
+      "documentId": "13",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "1",
+      "documentId": "14",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "1",
+      "documentId": "15",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "1",
+      "documentId": "17",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "1",
+      "documentId": "18",
+      "passed": true
+    },
+    {
+      "measure": "Independent debit, credit, closing and transaction count",
+      "partyId": "1",
+      "passed": true
+    },
+    {
+      "measure": "Entire original ledger response except added displayParticulars",
+      "partyId": "2",
+      "passed": true,
+      "transactions": 3
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "2",
+      "documentId": "6",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "2",
+      "documentId": "8",
+      "passed": true
+    },
+    {
+      "measure": "Independent running balance",
+      "partyId": "2",
+      "documentId": "16",
+      "passed": true
+    },
+    {
+      "measure": "Independent debit, credit, closing and transaction count",
+      "partyId": "2",
+      "passed": true
+    },
+    {
+      "measure": "Restored exact table rows/hash",
+      "table": "v1_documents",
+      "passed": true
+    },
+    {
+      "measure": "Restored exact table rows/hash",
+      "table": "v1_lines",
+      "passed": true
+    },
+    {
+      "measure": "Restored exact table rows/hash",
+      "table": "v1_party_journal",
+      "passed": true
+    },
+    {
+      "measure": "Restored exact table rows/hash",
+      "table": "v1_stock",
+      "passed": true
+    },
+    {
+      "measure": "Restored exact table rows/hash",
+      "table": "v1_stock_journal",
+      "passed": true
+    },
+    {
+      "measure": "Restored exact table rows/hash",
+      "table": "money_accounts",
+      "passed": true
+    },
+    {
+      "measure": "Restored exact table rows/hash",
+      "table": "money_batches",
+      "passed": true
+    },
+    {
+      "measure": "Restored exact table rows/hash",
+      "table": "money_movements",
+      "passed": true
+    },
+    {
+      "measure": "Restored exact table rows/hash",
+      "table": "labor_earnings",
+      "passed": true
+    },
+    {
+      "measure": "Restored exact table rows/hash",
+      "table": "labor_payments",
+      "passed": true
+    },
+    {
+      "measure": "Restored exact table rows/hash",
+      "table": "labor_openings",
+      "passed": true
+    }
+  ],
+  "comparisonCount": 56,
+  "sourceSchema": "upms_test_php_money_1795697486599",
+  "restoredSchema": "upms_test_php_money_179569868282612_restore",
+  "sourceTables": 47,
+  "restoredTables": 47,
+  "sourceGuards": 133,
+  "restoredGuards": 133,
+  "rowCounts": {
+    "cheque_attachments": {
+      "source": 0,
+      "restored": 0
+    },
+    "cheque_audit": {
+      "source": 0,
+      "restored": 0
+    },
+    "cheque_bank_creations": {
+      "source": 0,
+      "restored": 0
+    },
+    "cheque_clearances": {
+      "source": 0,
+      "restored": 0
+    },
+    "cheque_events": {
+      "source": 0,
+      "restored": 0
+    },
+    "cheque_extra_receipts": {
+      "source": 1,
+      "restored": 1
+    },
+    "cheque_instruments": {
+      "source": 0,
+      "restored": 0
+    },
+    "cheque_issuing_banks": {
+      "source": 2,
+      "restored": 2
+    },
+    "cheque_schema_receipts": {
+      "source": 1,
+      "restored": 1
+    },
+    "employees": {
+      "source": 1,
+      "restored": 1
+    },
+    "expense_categories": {
+      "source": 0,
+      "restored": 0
+    },
+    "expense_master_audit": {
+      "source": 1,
+      "restored": 1
+    },
+    "expense_schema_receipts": {
+      "source": 1,
+      "restored": 1
+    },
+    "identity_audit_events": {
+      "source": 2,
+      "restored": 2
+    },
+    "identity_guard": {
+      "source": 1,
+      "restored": 1
+    },
+    "labor_audit": {
+      "source": 3,
+      "restored": 3
+    },
+    "labor_earnings": {
+      "source": 1,
+      "restored": 1
+    },
+    "labor_expense_allocations": {
+      "source": 0,
+      "restored": 0
+    },
+    "labor_extension_audit": {
+      "source": 0,
+      "restored": 0
+    },
+    "labor_extension_receipts": {
+      "source": 1,
+      "restored": 1
+    },
+    "labor_openings": {
+      "source": 1,
+      "restored": 1
+    },
+    "labor_payments": {
+      "source": 1,
+      "restored": 1
+    },
+    "labor_schema_receipts": {
+      "source": 1,
+      "restored": 1
+    },
+    "login_attempts": {
+      "source": 2,
+      "restored": 2
+    },
+    "money_accounts": {
+      "source": 4,
+      "restored": 4
+    },
+    "money_audit": {
+      "source": 9,
+      "restored": 9
+    },
+    "money_batches": {
+      "source": 9,
+      "restored": 9
+    },
+    "money_movements": {
+      "source": 9,
+      "restored": 9
+    },
+    "money_schema_receipts": {
+      "source": 1,
+      "restored": 1
+    },
+    "permissions": {
+      "source": 26,
+      "restored": 26
+    },
+    "roles": {
+      "source": 4,
+      "restored": 4
+    },
+    "role_permissions": {
+      "source": 37,
+      "restored": 37
+    },
+    "sessions": {
+      "source": 2,
+      "restored": 2
+    },
+    "stock_initializations": {
+      "source": 0,
+      "restored": 0
+    },
+    "upms_production_migrations": {
+      "source": 0,
+      "restored": 0
+    },
+    "users": {
+      "source": 1,
+      "restored": 1
+    },
+    "user_roles": {
+      "source": 1,
+      "restored": 1
+    },
+    "v1_audit": {
+      "source": 99,
+      "restored": 99
+    },
+    "v1_commands": {
+      "source": 106,
+      "restored": 106
+    },
+    "v1_control": {
+      "source": 1,
+      "restored": 1
+    },
+    "v1_documents": {
+      "source": 45,
+      "restored": 45
+    },
+    "v1_items": {
+      "source": 5,
+      "restored": 5
+    },
+    "v1_lines": {
+      "source": 41,
+      "restored": 41
+    },
+    "v1_parties": {
+      "source": 3,
+      "restored": 3
+    },
+    "v1_party_journal": {
+      "source": 39,
+      "restored": 39
+    },
+    "v1_stock": {
+      "source": 5,
+      "restored": 5
+    },
+    "v1_stock_journal": {
+      "source": 41,
+      "restored": 41
+    }
+  },
+  "guardDefinitionsIdentical": true,
+  "negativeProtection": [
+    {
+      "table": "v1_documents",
+      "rejected": true
+    },
+    {
+      "table": "v1_lines",
+      "rejected": true
+    },
+    {
+      "table": "v1_party_journal",
+      "rejected": true
+    },
+    {
+      "table": "money_movements",
+      "rejected": true
+    },
+    {
+      "table": "labor_earnings",
+      "rejected": true
+    },
+    {
+      "test": "Mutable derived stock cache drift detected against immutable journal; transaction rolled back",
+      "rejected": false,
+      "driftDetected": true
+    },
+    {
+      "test": "Different-key duplicate posting",
+      "rejected": true
+    }
+  ],
+  "recovery": {
+    "passed": true,
+    "format": "UPMS_CHEQUE_EVIDENCE_SNAPSHOT_V2",
+    "tables": 47,
+    "rows": 508,
+    "guards": {
+      "passed": true,
+      "baseGuards": 45,
+      "additionalGuards": 15,
+      "totalGuards": 133,
+      "baseHash": "7047bb1d5bce5b1208330594cb88478248a9f0cd10ceab09bd0ab34d4cdbce13",
+      "moneyHash": "86d817d0e5817acc6d5388aa2532af1b11b598e24fa2086279a70e2f4eb74350",
+      "definer": "php2_test_admin@127.0.0.1",
+      "definerPrivilegesVerified": false,
+      "expenseHash": "be0ff0b7a5cec186a13888d582f9c62da8a6bcb7d8ac6ff5ee52859f0e3800b1",
+      "laborHash": "08b336b0b8161f013315a98511575c677100cc651383e33910d2688d3f1074ba",
+      "extensionHash": "776e0db2c3757debeffa8cdece6821365601f20785a6e5d283a98370d28c6f20",
+      "chequeHash": "c779656fb24ea1aed7d8389bf9dd5dd200cfb17f324e58c2b8f9a53ea1a6b833",
+      "chequeGuards": 30
+    },
+    "reconciliation": {
+      "matched": true,
+      "cheques": {
+        "matched": true,
+        "findings": [],
+        "instruments": 0,
+        "events": 0,
+        "cleared": 0,
+        "policy": "No recognition until complete bank clearance; pending custody is not spendable money"
+      },
+      "financial": {
+        "matched": true,
+        "customChallanNumbers": {
+          "matched": true,
+          "findings": []
+        },
+        "refunds": {
+          "matched": true,
+          "findings": [],
+          "postedRefunds": 1,
+          "policyVersion": "p32b3-full-same-account-v1",
+          "authenticity": "Operator attestation and consistency evidence, not proof that physical funds moved or protection against fabricated SQL inserts."
+        },
+        "money": {
+          "matched": true,
+          "findings": [],
+          "balances": {
+            "1": "1025800.00",
+            "2": "0.00",
+            "3": "1000000.00",
+            "4": "0.00"
+          },
+          "openings": {
+            "1": "2026-11-26",
+            "2": "2026-11-26",
+            "3": "2026-11-26",
+            "4": "2026-11-26"
+          },
+          "batches": 9,
+          "movements": 9,
+          "sourceCoverage": "Money batches plus canonical p32b1 document claims; historical V1 payments and expenses are not backfilled.",
+          "authenticity": "Shape and arithmetic consistency, not proof of physical funds or protection against fabricated SQL inserts."
+        },
+        "sources": {
+          "matched": true,
+          "findings": [],
+          "linkedDocuments": 4,
+          "historicalUnlinkedDocuments": 0,
+          "coverage": "Only p32b1-marked posted documents require canonical money effects. Historical documents are not backfilled."
+        },
+        "masters": {
+          "matched": true,
+          "findings": [],
+          "categories": 0,
+          "employees": 1,
+          "historyEvents": 1
+        },
+        "expenses": {
+          "matched": true,
+          "findings": [],
+          "mappedExpenses": 0,
+          "legacyUnmappedExpenses": 0
+        }
+      },
+      "labor": {
+        "matched": true,
+        "findings": [],
+        "balances": {
+          "1": "800.00"
+        },
+        "earnings": 1,
+        "payments": 1,
+        "openings": 1,
+        "authenticityVerified": false,
+        "coverage": "Canonical source/snapshot/arithmetic/audit consistency; not proof of physical funds or protection against fabricated consistent SQL inserts."
+      },
+      "commands": {
+        "matched": true,
+        "findings": []
+      },
+      "extension": {
+        "matched": true,
+        "findings": [],
+        "allocations": 0,
+        "initializations": 0,
+        "authenticityVerified": false
+      },
+      "integrity": {
+        "findings": [],
+        "invalid": []
+      }
+    }
+  },
+  "archiveNegativeTests": {
+    "wrong-recipient": true,
+    "tampered-ciphertext": true
+  },
+  "restoredDescriptionsAndBalancesIdentical": true,
+  "productionContacted": false
+}

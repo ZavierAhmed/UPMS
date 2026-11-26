@@ -1,0 +1,299 @@
+TAP version 13
+# Subtest: P2.5 isolated real MariaDB delivery challan and customer receivable acceptance
+    # Subtest: fresh schema and restricted immutable SQL source/journal rights
+    ok 1 - fresh schema and restricted immutable SQL source/journal rights
+      ---
+      duration_ms: 21.3629
+      type: 'test'
+      ...
+    # Subtest: new customers have two unverified ledger components and no inferred opening
+    ok 2 - new customers have two unverified ledger components and no inferred opening
+      ---
+      duration_ms: 294.8873
+      type: 'test'
+      ...
+    # Subtest: explicit independent policy gates and no-history authorization are required
+    ok 3 - explicit independent policy gates and no-history authorization are required
+      ---
+      duration_ms: 276.0499
+      type: 'test'
+      ...
+    # Subtest: draft revision, exact totals, direct Sales posting and annual numbering without approval
+    ok 4 - draft revision, exact totals, direct Sales posting and annual numbering without approval
+      ---
+      duration_ms: 68.409
+      type: 'test'
+      ...
+    # Subtest: insufficient stock, repeated-line aggregation and no administrator bypass leave no debit
+    ok 5 - insufficient stock, repeated-line aggregation and no administrator bypass leave no debit
+      ---
+      duration_ms: 111.9584
+      type: 'test'
+      ...
+    # Subtest: concurrent dispatch competition and exact-zero stock boundary
+    ok 6 - concurrent dispatch competition and exact-zero stock boundary
+      ---
+      duration_ms: 164.4218
+      type: 'test'
+      ...
+    # Subtest: quarantined and damaged quantities are unavailable to dispatch
+    ok 7 - quarantined and damaged quantities are unavailable to dispatch
+      ---
+      duration_ms: 121.1714
+      type: 'test'
+      ...
+    # Subtest: production and dispatch race on the same item with common stock locks
+    ok 8 - production and dispatch race on the same item with common stock locks
+      ---
+      duration_ms: 225.794
+      type: 'test'
+      ...
+    # Subtest: purchased finished goods dispatch through the same stock projection and journals
+    ok 9 - purchased finished goods dispatch through the same stock projection and journals
+      ---
+      duration_ms: 168.0862
+      type: 'test'
+      ...
+    # Subtest: category, unit precision, inactive item/unit and unsupported fields fail closed
+    ok 10 - category, unit precision, inactive item/unit and unsupported fields fail closed
+      ---
+      duration_ms: 51.2819
+      type: 'test'
+      ...
+    # Subtest: shared monetary tie rounding and one classified customer debit without per-line tax fields
+    ok 11 - shared monetary tie rounding and one classified customer debit without per-line tax fields
+      ---
+      duration_ms: 71.1156
+      type: 'test'
+      ...
+    # Subtest: unknown customer opening, stale customer/item and date/period gates cannot post
+    ok 12 - unknown customer opening, stale customer/item and date/period gates cannot post
+      ---
+      duration_ms: 171.7603
+      type: 'test'
+      ...
+    # Subtest: posted source and official number immutable; linked correction has no effects
+    ok 13 - posted source and official number immutable; linked correction has no effects
+      ---
+      duration_ms: 88.9676
+      type: 'test'
+      ...
+    # Subtest: correction requires administrator exact version/hash approval and current authority
+    ok 14 - correction requires administrator exact version/hash approval and current authority
+      ---
+      duration_ms: 139.7554
+      type: 'test'
+      ...
+    # Subtest: approved price and physical-return requests never prematurely credit stock or receivables
+    ok 15 - approved price and physical-return requests never prematurely credit stock or receivables
+      ---
+      duration_ms: 103.7669
+      type: 'test'
+      ...
+    # Subtest: real stock, customer-journal and audit failures roll back every posting effect
+    ok 16 - real stock, customer-journal and audit failures roll back every posting effect
+      ---
+      duration_ms: 231.5936
+      type: 'test'
+      ...
+    # Subtest: durable idempotency, changed payload conflict and restart replay prevent duplicate effects
+    ok 17 - durable idempotency, changed payload conflict and restart replay prevent duplicate effects
+      ---
+      duration_ms: 764.7911
+      type: 'test'
+      ...
+    # Subtest: real deadlock and lock-timeout retry preserve whole-transaction guards
+    ok 18 - real deadlock and lock-timeout retry preserve whole-transaction guards
+      ---
+      duration_ms: 4685.672
+      type: 'test'
+      ...
+    # Subtest: actual lost COMMIT acknowledgement resolves to one stock/customer posting
+    ok 19 - actual lost COMMIT acknowledgement resolves to one stock/customer posting
+      ---
+      duration_ms: 56.4997
+      type: 'test'
+      ...
+    # Subtest: department APIs, financial field isolation, CSRF and safe query bounds
+    ok 20 - department APIs, financial field isolation, CSRF and safe query bounds
+      ---
+      duration_ms: 98.101
+      type: 'test'
+      ...
+    # Subtest: itemized ledger paging, dates, references and immutable unpaid outstanding reconcile
+    ok 21 - itemized ledger paging, dates, references and immutable unpaid outstanding reconcile
+      ---
+      duration_ms: 246.279
+      type: 'test'
+      ...
+    # Subtest: real browser draft/edit/direct dispatch, customer ledger, administrator correction review and mobile
+    ok 22 - real browser draft/edit/direct dispatch, customer ledger, administrator correction review and mobile
+      ---
+      duration_ms: 8202.8328
+      type: 'test'
+      ...
+    # Subtest: receipt schema, immutable SQL rights and explicit synthetic policy prerequisites
+    ok 23 - receipt schema, immutable SQL rights and explicit synthetic policy prerequisites
+      ---
+      duration_ms: 204.6831
+      type: 'test'
+      ...
+    # Subtest: exact GST full and multi-challan partial receipt credits one money journal
+    ok 24 - exact GST full and multi-challan partial receipt credits one money journal
+      ---
+      duration_ms: 231.1265
+      type: 'test'
+      ...
+    # Subtest: last outstanding payment and NON_GST receipt preserve the other ledger
+    ok 25 - last outstanding payment and NON_GST receipt preserve the other ledger
+      ---
+      duration_ms: 104.8708
+      type: 'test'
+      ...
+    # Subtest: classification, customer, currency and duplicate allocation boundaries reject atomically
+    ok 26 - classification, customer, currency and duplicate allocation boundaries reject atomically
+      ---
+      duration_ms: 52.4258
+      type: 'test'
+      ...
+    # Subtest: zero, invalid precision, overflow and cheque methods are not receipt amounts or instruments
+    ok 27 - zero, invalid precision, overflow and cheque methods are not receipt amounts or instruments
+      ---
+      duration_ms: 8.8772
+      type: 'test'
+      ...
+    # Subtest: cash, bank and eligible holder receipts use one existing money projection
+    ok 28 - cash, bank and eligible holder receipts use one existing money projection
+      ---
+      duration_ms: 139.7316
+      type: 'test'
+      ...
+    # Subtest: positive settled receipt into an existing overdraft requires no new deficit approval
+    ok 29 - positive settled receipt into an existing overdraft requires no new deficit approval
+      ---
+      duration_ms: 29.2603
+      type: 'test'
+      ...
+    # Subtest: unverified classified customer opening never becomes inferred zero
+    ok 30 - unverified classified customer opening never becomes inferred zero
+      ---
+      duration_ms: 65.1132
+      type: 'test'
+      ...
+    # Subtest: fully unapplied receipt has separate gross, credit and net position
+    ok 31 - fully unapplied receipt has separate gross, credit and net position
+      ---
+      duration_ms: 48.0683
+      type: 'test'
+      ...
+    # Subtest: partly allocated receipt leaves a deliberate ledger-scoped remainder
+    ok 32 - partly allocated receipt leaves a deliberate ledger-scoped remainder
+      ---
+      duration_ms: 74.0162
+      type: 'test'
+      ...
+    # Subtest: existing unapplied credit settles later without a second customer or money credit
+    ok 33 - existing unapplied credit settles later without a second customer or money credit
+      ---
+      duration_ms: 80.357
+      type: 'test'
+      ...
+    # Subtest: stale and excessive unapplied consumption cannot double apply credit
+    ok 34 - stale and excessive unapplied consumption cannot double apply credit
+      ---
+      duration_ms: 80.1393
+      type: 'test'
+      ...
+    # Subtest: two receipts racing to settle one challan commit one complete result
+    ok 35 - two receipts racing to settle one challan commit one complete result
+      ---
+      duration_ms: 104.9015
+      type: 'test'
+      ...
+    # Subtest: two applications racing for the same credit cannot credit money again
+    ok 36 - two applications racing for the same credit cannot credit money again
+      ---
+      duration_ms: 163.1698
+      type: 'test'
+      ...
+    # Subtest: simultaneous classified payments and multiple receipts into one money account stay exact
+    ok 37 - simultaneous classified payments and multiple receipts into one money account stay exact
+      ---
+      duration_ms: 145.3558
+      type: 'test'
+      ...
+    # Subtest: durable key replay and independent process restart do not duplicate receipt effects
+    ok 38 - durable key replay and independent process restart do not duplicate receipt effects
+      ---
+      duration_ms: 826.8516
+      type: 'test'
+      ...
+    # Subtest: customer credit, allocation, money, audit and numbering failures roll back all effects
+    ok 39 - customer credit, allocation, money, audit and numbering failures roll back all effects
+      ---
+      duration_ms: 800.3115
+      type: 'test'
+      ...
+    # Subtest: one invalid allocation among several causes no partial settlement or money movement
+    ok 40 - one invalid allocation among several causes no partial settlement or money movement
+      ---
+      duration_ms: 166.4969
+      type: 'test'
+      ...
+    # Subtest: date, period, prefix and unapplied policy gates leave balances untouched
+    ok 41 - date, period, prefix and unapplied policy gates leave balances untouched
+      ---
+      duration_ms: 163.562
+      type: 'test'
+      ...
+    # Subtest: live role authority, CSRF and financial API isolation are enforced on replay
+    ok 42 - live role authority, CSRF and financial API isolation are enforced on replay
+      ---
+      duration_ms: 114.3036
+      type: 'test'
+      ...
+    # Subtest: posted receipts are immutable and exact Administrator correction approval has no effects
+    ok 43 - posted receipts are immutable and exact Administrator correction approval has no effects
+      ---
+      duration_ms: 174.3457
+      type: 'test'
+      ...
+    # Subtest: real receipt lock timeout and deadlock retain whole-transaction retries
+    ok 44 - real receipt lock timeout and deadlock retain whole-transaction retries
+      ---
+      duration_ms: 4709.9795
+      type: 'test'
+      ...
+    # Subtest: actual receipt COMMIT acknowledgement loss resolves to one customer and money credit
+    ok 45 - actual receipt COMMIT acknowledgement loss resolves to one customer and money credit
+      ---
+      duration_ms: 39.7319
+      type: 'test'
+      ...
+    # Subtest: classified, outstanding, unapplied and combined money reconciliation detects tampering without repair
+    ok 46 - classified, outstanding, unapplied and combined money reconciliation detects tampering without repair
+      ---
+      duration_ms: 369.7593
+      type: 'test'
+      ...
+    # Subtest: real receipt browser handles both classes, allocations, immutable review, roles and mobile
+    ok 47 - real receipt browser handles both classes, allocations, immutable review, roles and mobile
+      ---
+      duration_ms: 8335.2735
+      type: 'test'
+      ...
+    1..47
+ok 1 - P2.5 isolated real MariaDB delivery challan and customer receivable acceptance
+  ---
+  duration_ms: 34563.2283
+  type: 'test'
+  ...
+1..1
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35996.4935

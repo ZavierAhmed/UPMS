@@ -20,3 +20,7 @@ The synthetic browser ledger has two transaction rows: one 109,500.00 debit and 
 | Database guards, backup/recovery and duplicate-posting protections | Product code unchanged; required execution pending |
 
 No financial comparison that was actually executed failed. The missing database-backed comparisons prevent milestone completion. No production data was accessed or modified, and no schema or historical-data migration was introduced.
+
+## UAT-4A follow-up
+
+The initial UAT-4 Partially Complete result above is preserved. Database-backed follow-up, fixes and remaining legacy-fixture limitation are recorded in [UAT-4A technical report](../uat4a-financial-acceptance/TECHNICAL-REPORT.md). UAT-4A remains Partially Complete; no deployment is authorized.

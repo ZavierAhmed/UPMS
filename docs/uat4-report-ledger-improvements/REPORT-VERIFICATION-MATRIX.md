@@ -44,3 +44,7 @@ Customer-ledger XLSX inspection passed: two financial rows, both item descriptio
 Before/after screen captures: [challan reconstructed before](evidence/delivery-challan-before-reconstruction.png), [challan after](evidence/delivery-challan-after.png), [ledger reconstructed before](evidence/customer-ledger-before-reconstruction.png), [ledger after](evidence/customer-ledger-after.png). Reconstructed captures deliberately restore baseline presentation with synthetic values; they are not captures of an older deployed session. Current [challan print layout](evidence/delivery-challan-print-preview.png), [ledger print layout](evidence/customer-ledger-print-preview.png) and [mobile ledger](evidence/customer-ledger-mobile.png) are included.
 
 GST/NON_GST descriptions and one-row monetary presentation pass frontend unit tests. Real classified-ledger browser pagination, generated exports against posted data, A3/physical-printer review and database-backed financial reconciliation remain pending. Generic document templates cover other opening/stock/financial corrections, but their individual posted scenarios still need acceptance. No pending item is classified as passed.
+
+## UAT-4A follow-up
+
+The initial UAT-4 Partially Complete result above is preserved. Database-backed follow-up, fixes and remaining legacy-fixture limitation are recorded in [UAT-4A technical report](../uat4a-financial-acceptance/TECHNICAL-REPORT.md). UAT-4A remains Partially Complete; no deployment is authorized.

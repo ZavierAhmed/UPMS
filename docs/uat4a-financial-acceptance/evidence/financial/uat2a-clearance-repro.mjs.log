@@ -1,0 +1,1 @@
+{"status":409,"error":{"code":"CHEQUE_CLEARANCE_DATE_INVALID","message":"Cheque date is November 6, 2026. Clearance cannot be recorded before this date. No clearance was committed.","fieldErrors":{"date":"Clearance cannot be recorded before November 6, 2026."},"reference":"44c77aa1-478f-4781-9f29-46502a737faa"},"rowsUnchanged":true}

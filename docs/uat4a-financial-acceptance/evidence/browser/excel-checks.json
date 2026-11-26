@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "file": "customer-ledger.xlsx",
+      "passed": true,
+      "financialRows": 10,
+      "numericMoney": true,
+      "numericFormattedDates": true,
+      "wrapping": true
+    },
+    {
+      "file": "gst-ledger.xlsx",
+      "passed": true,
+      "financialRows": 9,
+      "numericMoney": true,
+      "numericFormattedDates": true,
+      "wrapping": true
+    },
+    {
+      "file": "non_gst-ledger.xlsx",
+      "passed": true,
+      "financialRows": 14,
+      "numericMoney": true,
+      "numericFormattedDates": true,
+      "wrapping": true
+    }
+  ]
+}
