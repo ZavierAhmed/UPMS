@@ -1,0 +1,17 @@
+
+> upms.client@0.0.0 test
+> vitest run --maxWorkers=4
+
+
+ RUN  v5.0.5 C:/Users/zasah/source/repos/UPMS/upms.client
+
+
+ Test Files  49 passed (49)
+      Tests  328 passed (328)
+   Start at  17:24:50
+   Duration  46.33s (environment 64%, tests 19%, setup 12%, import 4%, transform 1%)
+
+Environment  jsdom was created 49 times · 105.29s total, 64% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

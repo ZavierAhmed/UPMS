@@ -1,0 +1,372 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "file": "adjustment.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 390
+        }
+      ]
+    },
+    {
+      "file": "cheque-acknowledgment.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 782
+        }
+      ]
+    },
+    {
+      "file": "cheque-register.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 653
+        }
+      ]
+    },
+    {
+      "file": "clientPayments.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 305
+        }
+      ]
+    },
+    {
+      "file": "company-transactions.pdf",
+      "pages": 2,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 1501
+        },
+        {
+          "page": 2,
+          "characters": 429
+        }
+      ]
+    },
+    {
+      "file": "customer-ledger.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 537
+        }
+      ]
+    },
+    {
+      "file": "customer-receipt.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 502
+        }
+      ]
+    },
+    {
+      "file": "delivery-challan.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 842
+        }
+      ]
+    },
+    {
+      "file": "employee-hafta.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 1087
+        }
+      ]
+    },
+    {
+      "file": "employee-payment.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 365
+        }
+      ]
+    },
+    {
+      "file": "expense-category.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 749
+        }
+      ]
+    },
+    {
+      "file": "expense-document.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 512
+        }
+      ]
+    },
+    {
+      "file": "expense-employee.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 749
+        }
+      ]
+    },
+    {
+      "file": "hafta.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 739
+        }
+      ]
+    },
+    {
+      "file": "ledger-multipage.pdf",
+      "pages": 12,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 1535
+        },
+        {
+          "page": 2,
+          "characters": 3101
+        },
+        {
+          "page": 3,
+          "characters": 3101
+        },
+        {
+          "page": 4,
+          "characters": 3101
+        },
+        {
+          "page": 5,
+          "characters": 3101
+        },
+        {
+          "page": 6,
+          "characters": 3101
+        },
+        {
+          "page": 7,
+          "characters": 3101
+        },
+        {
+          "page": 8,
+          "characters": 3101
+        },
+        {
+          "page": 9,
+          "characters": 3101
+        },
+        {
+          "page": 10,
+          "characters": 3102
+        },
+        {
+          "page": 11,
+          "characters": 3102
+        },
+        {
+          "page": 12,
+          "characters": 2432
+        }
+      ]
+    },
+    {
+      "file": "money-account.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 531
+        }
+      ]
+    },
+    {
+      "file": "movements.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 275
+        }
+      ]
+    },
+    {
+      "file": "production-stock-in.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 777
+        }
+      ]
+    },
+    {
+      "file": "purchase-document.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 568
+        }
+      ]
+    },
+    {
+      "file": "purchases.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 361
+        }
+      ]
+    },
+    {
+      "file": "refund-document.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 604
+        }
+      ]
+    },
+    {
+      "file": "returns.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 276
+        }
+      ]
+    },
+    {
+      "file": "sales-return-document.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 558
+        }
+      ]
+    },
+    {
+      "file": "sales.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 249
+        }
+      ]
+    },
+    {
+      "file": "stock-opening.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 442
+        }
+      ]
+    },
+    {
+      "file": "stock.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 411
+        }
+      ]
+    },
+    {
+      "file": "vendor-ledger.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 550
+        }
+      ]
+    },
+    {
+      "file": "vendor-payment.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 500
+        }
+      ]
+    },
+    {
+      "file": "vendorPayments.pdf",
+      "pages": 1,
+      "passed": true,
+      "pageChecks": [
+        {
+          "page": 1,
+          "characters": 251
+        }
+      ]
+    }
+  ]
+}

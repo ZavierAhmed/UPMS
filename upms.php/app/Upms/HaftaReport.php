@@ -91,7 +91,7 @@ final class HaftaReport
                     continue;
                 }
                 $amount = Exact::cents($d['total'], zero: true);
-                $reference = $d['official_number'] ?: 'Entry '.$d['id'];
+                $reference = $d['kind'] === 'CHALLAN' ? ChallanNumbers::display($d) : ($d['official_number'] ?: 'Entry '.$d['id']);
                 if (in_array($d['kind'], ['CHALLAN', 'CHALLAN_RETURN'], true)) {
                     $sum = N::zero();
                     foreach ($lines as $l) {
@@ -104,7 +104,7 @@ final class HaftaReport
                             throw new ApiError(409, 'HAFTA_LINE_EVIDENCE_MISMATCH');
                         }
                         $sum = $sum->plus($lineAmount);
-                        $rows[] = ['date' => $d['date'], 'kind' => $d['kind'], 'reference' => $reference, 'description' => $snapshot['description'] ?? 'Snapshot name missing', 'attributes' => implode(' / ', array_filter([$snapshot['quality'] ?? '', $snapshot['colour'] ?? '', $snapshot['packing'] ?? ''], fn ($s) => $s !== '')), 'quantity' => (string) $l['quantity'], 'rate' => $l['rate'], 'amount' => $l['amount']];
+                        $rows[] = ['date' => $d['date'], 'kind' => $d['kind'], 'reference' => $reference, 'description' => $d['kind'] === 'CHALLAN' ? LedgerDescriptions::challan($d, [$l], 'Snapshot name missing') : ($snapshot['description'] ?? 'Snapshot name missing'), 'attributes' => implode(' / ', array_filter([$snapshot['quality'] ?? '', $snapshot['colour'] ?? '', $snapshot['packing'] ?? ''], fn ($s) => $s !== '')), 'quantity' => (string) $l['quantity'], 'rate' => $l['rate'], 'amount' => $l['amount']];
                     }
                     if ($d['kind'] === 'CHALLAN') {
                         $reduction = isset($p['discountSummary']) ? Exact::cents($p['discountSummary']['amount'], zero: true) : N::zero();

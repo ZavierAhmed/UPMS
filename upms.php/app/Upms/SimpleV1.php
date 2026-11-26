@@ -172,6 +172,12 @@ final class SimpleV1
         }
         self::dates($f);
         $rows = $this->db->rows('SELECT j.*,d.date,d.official_number,d.kind,d.payload FROM v1_party_journal j JOIN v1_documents d ON d.id=j.document_id WHERE j.party_id=? ORDER BY d.date,j.id', [$id]);
+        $challanLines = [];
+        if ($party['kind'] === 'CLIENT') {
+            foreach ($this->db->rows("SELECT l.document_id,l.snapshot FROM v1_lines l JOIN v1_documents d ON d.id=l.document_id WHERE d.party_id=? AND d.kind='CHALLAN' AND d.status='POSTED' ORDER BY l.document_id,l.line_no", [$id]) as $line) {
+                $challanLines[(string) $line['document_id']][] = $line;
+            }
+        }
         $balance = $brought = $debit = $credit = IntMath::zero();
         $records = [];
         foreach ($rows as $r) {
@@ -191,6 +197,9 @@ final class SimpleV1
             $reference = $r['official_number'] ?: (BusinessCommand::truthy($p['reference'] ?? '') ? $p['reference'] : 'Entry '.$r['document_id']);
             $entry = ['date' => $r['date'], 'particulars' => $r['particulars'], 'reference' => $reference, 'originalReference' => $p['originalReference'] ?? '', 'externalReference' => $p['reference'] ?? '', 'chequeReference' => $p['chequeReference'] ?? '', 'debit' => $r['debit'], 'credit' => $r['credit'], 'balance' => Exact::money($balance), 'documentId' => (string) $r['document_id']];
             $display = ChallanNumbers::presentation($this->db, $r);
+            if ($party['kind'] === 'CLIENT' && $r['kind'] === 'CHALLAN') {
+                $entry['displayParticulars'] = LedgerDescriptions::challan($r, $challanLines[(string) $r['document_id']] ?? [], $r['particulars']);
+            }
             if (isset($display['displayNumber'])) {
                 $entry['displayReference'] = $display['displayNumber'];
             }

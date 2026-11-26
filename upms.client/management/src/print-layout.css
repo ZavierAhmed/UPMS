@@ -46,3 +46,7 @@
  .simple-v1.management .party-ledger-report .business-summary strong{font-size:12pt!important}
  .simple-v1.management .party-ledger-report h2{font-size:12pt!important;margin:2mm 0!important}
 }
+
+/* Preserve item-per-line ledger descriptions on screen and in printed output. */
+.party-ledger-report td:nth-child(2){white-space:pre-line}
+@media print{.demo-banner,.testing-banner,.environment-banner{display:none!important}.simple-v1.management .party-ledger-report td:nth-child(2){white-space:pre-line!important}}

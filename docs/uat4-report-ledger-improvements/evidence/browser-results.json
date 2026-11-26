@@ -1,0 +1,212 @@
+{
+  "syntheticOnly": true,
+  "productionContacted": false,
+  "results": [
+    {
+      "name": "delivery-challan",
+      "path": "/documents/1",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "customer-ledger",
+      "path": "/ledgers?party=1",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "vendor-ledger",
+      "path": "/ledgers?party=2",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "customer-receipt",
+      "path": "/documents/2",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "vendor-payment",
+      "path": "/documents/3",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "expense-document",
+      "path": "/documents/4",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "purchase-document",
+      "path": "/documents/5",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "adjustment",
+      "path": "/documents/6",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "production-stock-in",
+      "path": "/documents/7",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "sales-return-document",
+      "path": "/documents/8",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "refund-document",
+      "path": "/documents/9",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "stock-opening",
+      "path": "/documents/10",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "employee-payment",
+      "path": "/employee-hafta?payment=1",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "stock",
+      "path": "/reports?report=stock",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "movements",
+      "path": "/reports?report=movements",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "sales",
+      "path": "/reports?report=sales",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "purchases",
+      "path": "/reports?report=purchases",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "returns",
+      "path": "/reports?report=returns",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "clientPayments",
+      "path": "/reports?report=clientPayments",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "vendorPayments",
+      "path": "/reports?report=vendorPayments",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "hafta",
+      "path": "/reports?report=hafta",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "company-transactions",
+      "path": "/company-transactions",
+      "passed": true,
+      "pages": 2,
+      "errors": []
+    },
+    {
+      "name": "expense-category",
+      "path": "/expense-reports?group=category",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "expense-employee",
+      "path": "/expense-reports?group=employee",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "money-account",
+      "path": "/money-accounts?view=statement&account=71",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "cheque-register",
+      "path": "/cheques",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "cheque-acknowledgment",
+      "path": "/cheques?id=1",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "employee-hafta",
+      "path": "/employee-hafta",
+      "passed": true,
+      "pages": 1,
+      "errors": []
+    },
+    {
+      "name": "ledger-multipage",
+      "passed": true,
+      "pages": 12,
+      "layoutOnly": true
+    },
+    {
+      "name": "mobile-ledger",
+      "passed": true
+    }
+  ]
+}

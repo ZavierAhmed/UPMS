@@ -1,0 +1,4 @@
+# Preserve document offsets and binary artifacts on Windows checkout.
+*.pdf binary
+*.xlsx binary
+*.png binary
