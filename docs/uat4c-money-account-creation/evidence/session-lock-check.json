@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "authenticatedCreation": true,
+  "idempotent": true,
+  "noMovements": true,
+  "revokedSessionRejected": true
+}

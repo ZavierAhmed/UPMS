@@ -133,22 +133,24 @@ final class CumulativeInitialization
             'guardDefinitionsHash' => self::guardDefinitionsHash($accounts)];
     }
 
-    public static function guardDefinitionsHash(array $accounts): string
+    // Retain baseline release evidence; account creation is attested by its separate proof.
+    public static function guardDefinitionsHash(array $accounts, bool $creation = false): string
     {
         [, $steps] = self::plan();
         $guards = [];
         foreach ($steps as $step) {
             if ($step['type'] === 'guard') {
                 $guards[$step['name']] = [$step['table'],$step['event'],$step['timing'],
-                    self::body($step,explode('@',$accounts['runtime'])[0]),$accounts['definer'],$step['sqlMode']];
+                    self::body($step,explode('@',$accounts['runtime'])[0],$creation),$accounts['definer'],$step['sqlMode']];
             }
         }
         ksort($guards);
         return hash('sha256',json_encode($guards,JSON_THROW_ON_ERROR));
     }
 
-    private static function body(array $step, string $runtime): string
+    private static function body(array $step, string $runtime, bool $creation = true): string
     {
+        if ($creation && ($step['name']??'')==='upms32_money_accounts_insert' && MoneyAccountCreation::enabled()) { return MoneyAccountCreation::guard($runtime); }
         return str_replace('__UPMS_RUNTIME__', $runtime, $step['body']);
     }
 

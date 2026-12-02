@@ -6,6 +6,11 @@ const date=v=>typeof v==='string'&&/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(v)&&Number
 const uuid=/^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/i;
 
 /** Observational checks only. A valid hash is not proof of the original input. */
+export function validAccountCreationReceipt(r,c,audit){
+ if(Object.keys(r).sort().join(',')!=='created,id,openingVerified'||r.created!==true||r.openingVerified!==false||typeof r.id!=='string'||!/^[1-9][0-9]{0,19}$/.test(r.id))return false;
+ const events=audit.filter(a=>a.action==='money.account.created'&&a.reference==='MA-CREATE:'+r.id&&String(a.actor_id)===String(c.actor_id));if(events.length!==1)return false;
+ try{const a=JSON.parse(events[0].reason);return a.id===r.id&&a.key===c.key.toLowerCase();}catch{return false;}
+}
 export function inspectIntegrity(docs,commands,users,items,parties,audit=[]){
  const findings=[],invalid=new Set(),payloads=new Map(),postedReceipts=new Set(),keys=new Set();
  const add=(code,entity,record,field,message,severity='error')=>{findings.push({code,entity,id:String(record),field,message,severity});if(entity==='document'&&severity==='error')invalid.add(String(record));};
@@ -41,6 +46,7 @@ export function inspectIntegrity(docs,commands,users,items,parties,audit=[]){
   if(typeof c.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(c.fingerprint))add('COMMAND_FINGERPRINT_FORMAT','command',key,'fingerprint','Fingerprint must be a lowercase 64-character SHA256 representation; authenticity is not verified.');
   if(!id(String(c.actor_id))||!users.some(u=>String(u.id)===String(c.actor_id)))add('COMMAND_ACTOR_MISSING','command',key,'actor_id','Command actor must identify retained user evidence.');
   let r;try{r=JSON.parse(c.result);if(!object(r)||!id(r.id))throw Error();}catch{add('COMMAND_RESULT_INVALID','command',key,'result','Saved command result must be an object with a canonical string id.');continue;}
+  if(Object.hasOwn(r,'openingVerified')){if(!validAccountCreationReceipt(r,c,audit))add('COMMAND_ACCOUNT_CREATION_INVALID','command',key,'result','Account creation receipt must match immutable creator and request evidence.');continue;}
   const names=Object.keys(r).sort().join(',');
   if(r.status==='POSTED'){
    if(names!=='id,official_number,status,total'||typeof r.total!=='string'||!/^(?:0|[1-9]\d{0,15})\.\d{2}$/.test(r.total)||!(r.official_number===null||typeof r.official_number==='string')){add('COMMAND_RESULT_INVALID','command',key,'result','Posted receipt must retain id, POSTED status, official_number and exact string total.');continue;}

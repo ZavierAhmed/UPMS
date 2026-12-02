@@ -1,0 +1,30 @@
+# UAT-4C controlled money-account creation
+
+**Complete for isolated acceptance — 2 December 2026.** Branch `feature/upms-uat4c-money-account-creation`, baseline `e5de12ad75f7078af1c1b1209eeb4d9dfde33157` verified against origin. Existing user changes were preserved. No main merge or production deployment.
+
+## Implementation
+
+The existing Money Accounts page has an Admin-only **+ Add Money Account** modal, using existing styles and Cash/Cash Holder, Bank and Cheque Custody types. Names/types are validated; duplicate trimmed, case-insensitive name/type pairs are rejected. Save prevents overlapping submissions and keeps request keys for retries; success immediately reloads the list. New accounts have zero calculated movement, an unverified balance, and no automatic financial entry. Existing explicit opening verification remains mandatory.
+
+`POST /simple-v1/money/accounts` uses the existing authenticated/CSRF-protected BusinessCommand transaction. A fixed `SQL SECURITY DEFINER` procedure checks the live administrator session under identity_guard, validates input, serializes duplicate/identifier allocation and inserts the account plus immutable v1_audit creation evidence atomically. A private temporary-table capability permits that insert only while the procedure runs; runtime cannot create that capability. Savepoints and exception cleanup prevent partial accounts or leaked capabilities. Existing account updates/deletes remain blocked.
+
+## Migration and security
+
+- No permanent table/column changes or historical-row edits: **47 tables /133 guards** remain. One new procedure and one changed account INSERT trigger require a controlled DDL migration; the other132 trigger definitions are unchanged and directly verified.
+- Runtime gains **EXECUTE on this procedure only**. Existing table grants remain unchanged; no runtime DDL, temporary-table, grant-option or administrative privileges are added.
+- A separate locked definer gets CREATE TEMPORARY TABLES on this schema, SELECT on seven named tables, INSERT on money_accounts/v1_audit and EXECUTE on its own procedure. Exact grants and lock status are verified and pinned; its random password is never application configuration.
+- Original account-set integrity hash is retained. Readiness separately validates each added identity against its immutable creation snapshot/audit, plus the target/runtime-bound procedure/guard proof and SHA-256 pin. Command reconciliation validates the new creation receipt against creator/request evidence. Existing and cumulative protection verifiers understand the one scoped override while retaining baseline fingerprints.
+
+## Focused evidence
+
+PHP **25 tests /96 assertions**, React **21 tests**, Node **11 tests** passed; lint and production build passed (existing advisory chunk-size warning). Real MariaDB10.11.19 on127.0.0.1:3330, isolated `upms_test_php_money_1796208993945`: **20 financial/security groups** plus corrected-lock creation/revoked-session checks passed. Tests cover duplicates/invalid input, concurrent same-key requests, direct INSERT/UPDATE/DELETE rejection, inability to manufacture the capability, audit-failure rollback, unverified opening rejection, explicit zero opening, receipts, vendor payments, transfers, expenses, stock purchases, partial non-stock purchases and cheque clearance into the new bank. All four original provisioned accounts remain unchanged, without movements. New test cash closes99400.00 and bank350.00; reconciliation passes.
+
+Actual browser acceptance created an account without movements, verified a zero opening, selected it for a bank receipt and verified its history/25.00 balance. The workspace was restarted; browser data and PHP readiness returned200 with the same balance. Screenshots and sanitized results are under evidence. Harness corrections used existing expense-purpose/category and cheque-receivable rules; no rules were relaxed. Native protection verification was adapted to the new insert rule. No full report or recovery rehearsal was repeated.
+
+## Local review and production preparation
+
+Workspace: http://127.0.0.1:5273/management . Start from repository root with `node scripts/uat4c-preview.mjs` after the retained guarded engine is running. Private binding is tmp/php-runtime/uat4c-current.json; read owner-login.json in its bound directory locally (username php-admin). No password is committed. Review UAT4C Browser Bank and its opening/receipt history. To repeat creation, use a new synthetic name and explicitly verify its opening before financial use.
+
+After separate owner deployment authorization, package changed PHP files, **resources/money-account-create.sql**, and the complete rebuilt management assets together. In a maintenance window use a private CLI installer connection to run `MoneyAccountCreation::install($installerPdo,$runtimeUser,$lockedDefinerUser)` for the positively identified target. The hosting administrator must support the locked definer, scoped grants, CREATE ROUTINE, CREATE TEMPORARY TABLES and trigger replacement. Hosting capability has not been probed on production; if denied, keep creation disabled rather than substituting unrestricted credentials. The committed migration helper is deliberately isolated-local only.
+
+Write the returned proof outside the public root; set UPMS_MONEY_ACCOUNT_CREATION_ENABLED=true, UPMS_MONEY_ACCOUNT_CREATION_EVIDENCE to its private path and UPMS_MONEY_ACCOUNT_CREATION_EVIDENCE_SHA256 to its digest, then restart and verify readiness. Preserve the procedure definition and extension proof with the approved backup/release package; restore requires the same scoped operation and a freshly verified target-bound proof. To pause/roll back creation set UPMS_MONEY_ACCOUNT_CREATION_WRITES_ENABLED=false while keeping the integrity adapter/proof enabled. Do not revert to an older backend that cannot recognize new accounts, remove audit rows or overwrite later financial transactions. Production installation and owner acceptance remain separate from these passing local tests.

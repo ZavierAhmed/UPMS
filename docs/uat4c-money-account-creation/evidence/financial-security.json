@@ -1,0 +1,103 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "test": "Retained previously verified creation BANK",
+      "passed": true,
+      "id": "6"
+    },
+    {
+      "test": "Retained previously verified creation CASH_HOLDER",
+      "passed": true,
+      "id": "7"
+    },
+    {
+      "test": "Retained previously verified creation CHEQUE_CUSTODY",
+      "passed": true,
+      "id": "8"
+    },
+    {
+      "test": "Duplicate normalized name/type rejected",
+      "passed": true
+    },
+    {
+      "test": "Invalid names/types rejected",
+      "passed": true
+    },
+    {
+      "test": "Unauthenticated creation denied",
+      "passed": true
+    },
+    {
+      "test": "Direct INSERT UPDATE DELETE rejected",
+      "passed": true
+    },
+    {
+      "test": "Runtime cannot manufacture the private capability",
+      "passed": true
+    },
+    {
+      "test": "Routine independently rejects invalid session",
+      "passed": true
+    },
+    {
+      "test": "Audit failure rolls back account and audit; capability cleaned",
+      "passed": true
+    },
+    {
+      "test": "Unverified opening blocks financial use",
+      "passed": true
+    },
+    {
+      "test": "Explicit zero opening verified separately",
+      "passed": true
+    },
+    {
+      "test": "New account customer receipt",
+      "passed": true
+    },
+    {
+      "test": "New account vendor payment",
+      "passed": true
+    },
+    {
+      "test": "New account transfer",
+      "passed": true
+    },
+    {
+      "test": "New account expense",
+      "passed": true
+    },
+    {
+      "test": "New account stock purchase",
+      "passed": true
+    },
+    {
+      "test": "New account partial non-stock purchase; no stock effect",
+      "passed": true
+    },
+    {
+      "test": "Cheque clearance to newly created verified BANK",
+      "passed": true
+    },
+    {
+      "test": "Existing provisioned accounts unchanged by creation and new-account tests",
+      "passed": true
+    }
+  ],
+  "checksCount": 20,
+  "cashClosing": "99400.00",
+  "bankClosing": "350.00",
+  "reconciliation": true,
+  "originalAccountCount": 4,
+  "newAccountIds": {
+    "bank": "6",
+    "zero": "7",
+    "custody": "8",
+    "cash": "5",
+    "client": "1",
+    "vendor": "2",
+    "unverified": "12",
+    "item": "1"
+  }
+}

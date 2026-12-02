@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "targetHash": "2b66861379ce6653effd8364a6a0c60017023e25f7f587a4fe2cfa2aa712f643",
+  "runtime": "money_rt_1796208993945@localhost",
+  "definer": "mac_1796208993945@localhost",
+  "definerLocked": true,
+  "definerPrivileges": [
+    "GRANT CREATE TEMPORARY TABLES ON `upms\\_test\\_php\\_money\\_1796208993945`.*",
+    "GRANT EXECUTE ON PROCEDURE `upms_test_php_money_1796208993945`.`upms_create_money_account`",
+    "GRANT SELECT ON `upms_test_php_money_1796208993945`.`identity_guard`",
+    "GRANT SELECT ON `upms_test_php_money_1796208993945`.`sessions`",
+    "GRANT SELECT ON `upms_test_php_money_1796208993945`.`user_roles`",
+    "GRANT SELECT ON `upms_test_php_money_1796208993945`.`users`",
+    "GRANT SELECT ON `upms_test_php_money_1796208993945`.`v1_control`",
+    "GRANT SELECT, INSERT ON `upms_test_php_money_1796208993945`.`money_accounts`",
+    "GRANT SELECT, INSERT ON `upms_test_php_money_1796208993945`.`v1_audit`",
+    "GRANT USAGE ON *.*"
+  ],
+  "bodyHash": "aeea2dca466ce98c4065e0699398f5403549295ba1a9ca2cd5248bd563e2bda3",
+  "guardHash": "1123ef20c817c75f895717098d0f939970e6932992abed26c6976fab5523714f",
+  "originalGuardHash": "701649371a96d7ea52734758d2639c0dcac0d7125584b2cb26dee4d26950dfeb",
+  "guardDefiner": "php2_test_admin@127.0.0.1",
+  "totalGuards": 133,
+  "unrelatedGuardsUnchanged": true
+}

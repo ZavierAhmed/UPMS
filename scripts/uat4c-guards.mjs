@@ -1,0 +1,2 @@
+import {readFile,writeFile} from 'node:fs/promises';import {extrasHelper} from './uat2a-workspace.mjs';
+const f=JSON.parse(await readFile('tmp/php-runtime/uat4c-current.json','utf8'));const p=await extrasHelper(f,'verify');if(!p.passed)throw Error('Native guard verification failed');await writeFile('docs/uat4c-money-account-creation/evidence/native-guards.json',JSON.stringify(p,null,2));console.log('All native guard definitions verified with the scoped creation override');

@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {validAccountCreationReceipt,inspectIntegrity} from '../src/simple-v1/integrity.js';
+const key='12345678-1234-4234-8234-123456789abc',r={id:'5',created:true,openingVerified:false},c={key,actor_id:'1',fingerprint:'a'.repeat(64),result:JSON.stringify(r)},audit=[{action:'money.account.created',reference:'MA-CREATE:5',actor_id:'1',reason:JSON.stringify({id:'5',key})}];
+test('recognizes PHP creation receipts without inferring opening verification',()=>{assert.equal(validAccountCreationReceipt(r,c,audit),true);assert.deepEqual(inspectIntegrity([], [c],[{id:'1'}],[],[],audit).findings,[]);});
+test('rejects missing, duplicate, wrong-actor, wrong-key and verified-opening creation receipts',()=>{for(const [value,command,events]of [[r,c,[]],[r,c,[...audit,...audit]],[r,{...c,actor_id:'2'},audit],[r,{...c,key:'00000000-0000-4000-8000-000000000000'},audit],[{...r,openingVerified:true},c,audit]])assert.equal(validAccountCreationReceipt(value,command,events),false);assert.equal(inspectIntegrity([], [c],[{id:'1'}],[],[],[]).findings[0].code,'COMMAND_ACCOUNT_CREATION_INVALID');});

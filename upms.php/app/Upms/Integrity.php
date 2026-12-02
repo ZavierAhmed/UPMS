@@ -132,6 +132,10 @@ final class Integrity
             }
             try {
                 $r = json_decode($c['result'], false, 512, JSON_THROW_ON_ERROR);
+                if ($r instanceof \stdClass && property_exists($r,'openingVerified')) {
+                    if (!MoneyAccountCreation::validReceipt($r,$c,$audit)) { $add('COMMAND_ACCOUNT_CREATION_INVALID','command',$key,'result','Account creation receipt must match immutable creator and request evidence.'); }
+                    continue;
+                }
                 if ($r instanceof \stdClass && property_exists($r, 'chequeVersion')) {
                     if (!Cheques::validReceipt($r,(string)$c['actor_id'],$laborData)) {
                         $add('COMMAND_CHEQUE_INVALID','command',$key,'result','Cheque receipt must match its immutable instrument, event, actor and canonical financial source.');

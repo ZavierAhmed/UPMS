@@ -28,6 +28,7 @@ final class ChequeExtras
             if(str_contains($grant,'WITH GRANT OPTION')) { throw new ApiError(503,'CHEQUE_RUNTIME_PRIVILEGES_REJECTED',entry:false); }
             [$head,$to]=array_pad(explode(' TO ',$grant,2),2,'');
             if($head==='GRANT USAGE ON *.*') { continue; }
+            if(MoneyAccountCreation::enabled()&&$head==='GRANT EXECUTE ON PROCEDURE `'.$schema.'`.`'.MoneyAccountCreation::ROUTINE.'`'&&str_starts_with($to,$grantee)) { continue; }
             if($scoped||$head!==$expected||!str_starts_with($to,$grantee)) { throw new ApiError(503,'CHEQUE_RUNTIME_PRIVILEGES_REJECTED',entry:false); }
             $scoped=true;
         }

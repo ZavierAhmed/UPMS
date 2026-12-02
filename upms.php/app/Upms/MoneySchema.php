@@ -59,7 +59,7 @@ final class MoneySchema
             }
         }
         $receipt = $pdo->query('SELECT * FROM money_schema_receipts WHERE id=1')->fetch(PDO::FETCH_ASSOC);
-        $accounts = $pdo->query('SELECT code,name,type FROM money_accounts ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $accounts = MoneyAccountCreation::baseline($pdo,$pdo->query('SELECT code,name,type FROM money_accounts ORDER BY id')->fetchAll(PDO::FETCH_ASSOC));
         if (!$receipt || $receipt['version'] !== self::plan()['version'] || $receipt['plan_hash'] !== self::hash() || !hash_equals($receipt['accounts_hash'], hash('sha256', json_encode($accounts, JSON_THROW_ON_ERROR)))) {
             throw new \RuntimeException('MONEY_MIGRATION_RECEIPT_REQUIRED');
         }

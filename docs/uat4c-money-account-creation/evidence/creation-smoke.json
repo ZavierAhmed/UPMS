@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "account": {
+    "id": "5",
+    "code": "AC_0D98C49E73D04A80AE481DC54BC57CB5",
+    "name": "UAT4C New Cash",
+    "type": "CASH_HOLDER",
+    "calculatedBalance": "0.00",
+    "spendable": true,
+    "verified": false,
+    "balance": null,
+    "openingDate": null
+  },
+  "originalAccountsUnchanged": true,
+  "noMovements": true,
+  "idempotent": true
+}

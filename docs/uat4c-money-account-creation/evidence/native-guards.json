@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "baseGuards": 45,
+  "additionalGuards": 15,
+  "totalGuards": 133,
+  "baseHash": "7047bb1d5bce5b1208330594cb88478248a9f0cd10ceab09bd0ab34d4cdbce13",
+  "moneyHash": "1d5bf9a0c492f546fd3ea34c10cd8ee3e2bed563386f04300f7aa80af59ee2a6",
+  "definer": null,
+  "definerPrivilegesVerified": false,
+  "expenseHash": "a824ec63731e072743d38877a30bfc5938b57d3aae08d36128e5a35ba7c272d8",
+  "laborHash": "f5066f8d9f59ebd79f39349ac4b79602a752111716520c30753431dddcaa12ff",
+  "extensionHash": "ca55d7a53d39eb97e98066f3cfbf5daf5238ff3c28c464ecabff038b8167a743",
+  "chequeHash": "3980a91fc70bd7450795d537943e162db77dd5314a03ab31edf084e3934731ab",
+  "chequeGuards": 30,
+  "chequePlanHash": "2e785bd2678c0c2819512a8d2be8e64562ff0fd0c4f893e1c977836f13b8fa8f",
+  "runtime": "money_rt_1796208993945@localhost",
+  "targetHash": "2b66861379ce6653effd8364a6a0c60017023e25f7f587a4fe2cfa2aa712f643",
+  "schema": {
+    "passed": true,
+    "tables": 47,
+    "version": "uat2-v1",
+    "planHash": "2e785bd2678c0c2819512a8d2be8e64562ff0fd0c4f893e1c977836f13b8fa8f"
+  },
+  "effectiveRuntimeCrudVerified": true
+}

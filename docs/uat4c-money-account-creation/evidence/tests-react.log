@@ -1,0 +1,12 @@
+
+> upms.client@0.0.0 test
+> vitest run --maxWorkers=4 src/test/MoneyAccountCreation.test.jsx src/test/MoneyAccounts.test.jsx src/test/MoneyDocumentIntegration.test.jsx
+
+
+ RUN  v5.0.5 C:/Users/zasah/source/repos/UPMS/upms.client
+
+
+ Test Files  3 passed (3)
+      Tests  21 passed (21)
+   Start at  16:13:50
+   Duration  26.10s (environment 76%, setup 16%, tests 3%, transform 3%, import 2%)

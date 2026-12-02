@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: recognizes PHP creation receipts without inferring opening verification
+ok 1 - recognizes PHP creation receipts without inferring opening verification
+  ---
+  duration_ms: 3.7414
+  type: 'test'
+  ...
+# Subtest: rejects missing, duplicate, wrong-actor, wrong-key and verified-opening creation receipts
+ok 2 - rejects missing, duplicate, wrong-actor, wrong-key and verified-opening creation receipts
+  ---
+  duration_ms: 1.194
+  type: 'test'
+  ...
+# Subtest: V1 exact approved numbering and blocked unapproved rollover
+ok 3 - V1 exact approved numbering and blocked unapproved rollover
+  ---
+  duration_ms: 1.4727
+  type: 'test'
+  ...
+# Subtest: V1 exact decimals, signed balance and whole bottle quantities
+ok 4 - V1 exact decimals, signed balance and whole bottle quantities
+  ---
+  duration_ms: 0.5924
+  type: 'test'
+  ...
+# Subtest: V1 cookies are isolated from legacy ports and protected main cannot enable V1
+ok 5 - V1 cookies are isolated from legacy ports and protected main cannot enable V1
+  ---
+  duration_ms: 2.0461
+  type: 'test'
+  ...
+# Subtest: Excel export preserves zero-prefixed references and treats formulas as inert text
+ok 6 - Excel export preserves zero-prefixed references and treats formulas as inert text
+  ---
+  duration_ms: 4.0978
+  type: 'test'
+  ...
+# Subtest: malformed trailing bytes after compressed JSON are rejected without terminating the server
+ok 7 - malformed trailing bytes after compressed JSON are rejected without terminating the server
+  ---
+  duration_ms: 571.1674
+  type: 'test'
+  ...
+# Subtest: payment identities use immutable shared document IDs without touching DC sequence or annual state
+ok 8 - payment identities use immutable shared document IDs without touching DC sequence or annual state
+  ---
+  duration_ms: 3.8105
+  type: 'test'
+  ...
+# Subtest: challan time schema accepts only optional local HH:mm with no timezone conversion
+ok 9 - challan time schema accepts only optional local HH:mm with no timezone conversion
+  ---
+  duration_ms: 24.3086
+  type: 'test'
+  ...
+# Subtest: known payment business failures have safe actionable messages and V1.2B target access stays bounded
+ok 10 - known payment business failures have safe actionable messages and V1.2B target access stays bounded
+  ---
+  duration_ms: 1.2551
+  type: 'test'
+  ...
+# Subtest: official payment identity does not hide separately retained external references from register search
+ok 11 - official payment identity does not hide separately retained external references from register search
+  ---
+  duration_ms: 2.0801
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1870.4834

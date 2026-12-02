@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "readyHttp": 200,
+  "originalProvisionedAccounts": 4,
+  "originalBalancesUnchanged": true,
+  "noOriginalAccountMovements": true,
+  "allAccountsReconcile": true
+}

@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "actualCreationModal": true,
+  "noAutomaticMovements": true,
+  "explicitZeroOpening": true,
+  "eligibleReceiptDropdown": true,
+  "receiptPosted": true,
+  "accountId": "13",
+  "balance": "25.00",
+  "historyVerified": true
+}
