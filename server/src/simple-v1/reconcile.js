@@ -1,3 +1,4 @@
+import {isNonStock,prepareNonStock} from './non-stock-purchase.js';
 import {returnCredits,returnNumber} from './challan-returns.js';
 import {inspectIntegrity} from './integrity.js';
 import {discount} from './entry.js';
@@ -11,7 +12,8 @@ export async function reconcileV1(t){
  for(const d of docs){if(invalid.has(String(d.id)))continue;const p=payloads.get(String(d.id)),ls=lines.filter(l=>String(l.document_id)===String(d.id)),ss=movements.filter(j=>String(j.document_id)===String(d.id)),js=journal.filter(j=>String(j.document_id)===String(d.id));if(d.status!=='POSTED'){if(ls.length||ss.length||js.length||d.official_number)mismatches.push('Unposted effects '+d.id);continue;}
   let debit=0n,credit=0n,total=0n;const expectedStock=new Map();
   try{
-  if(['STOCK_OPENING','PRODUCTION','PURCHASE','CHALLAN','STOCK_CORRECTION'].includes(d.kind)){
+  if(isNonStock(p)){total=cents(prepareNonStock(p).purchaseSummary.total);if(ls.length||ss.length||canonical(prepareNonStock(p))!==canonical(p))mismatches.push('Non-stock purchase evidence '+d.id);}
+  else if(['STOCK_OPENING','PRODUCTION','PURCHASE','CHALLAN','STOCK_CORRECTION'].includes(d.kind)){
    if(ls.length!==p.lines.length)mismatches.push('Line count '+d.id);
    for(const [i,l]of p.lines.entries()){const quantity=integer(l.quantity,{signed:d.kind==='STOCK_CORRECTION',zero:d.kind==='STOCK_OPENING'}),rate=['CHALLAN','PURCHASE'].includes(d.kind)?cents(l.rate,{zero:true}):0n,amount=quantity*rate;total+=amount;expectedStock.set(String(l.itemId),(expectedStock.get(String(l.itemId))||0n)+(d.kind==='CHALLAN'?-quantity:quantity));const saved=ls.find(r=>r.line_no===i+1);if(!saved||String(saved.item_id)!==l.itemId||saved.quantity!==quantity.toString()||saved.rate!==money(rate)||saved.amount!==money(amount)||l.snapshot&&canonical(JSON.parse(saved.snapshot))!==canonical(l.snapshot))mismatches.push('Immutable line '+d.id+'/'+(i+1));}
    if(ss.length!==expectedStock.size||ss.some(j=>expectedStock.get(String(j.item_id))!==BigInt(j.delta)))mismatches.push('Stock source '+d.id);
@@ -31,7 +33,7 @@ export async function reconcileV1(t){
   }else if(ss.length||ls.length)mismatches.push('Unexpected stock effects '+d.id);
   if(['CLIENT_OPENING','VENDOR_OPENING'].includes(d.kind)){total=cents(p.amount,{zero:true});if(p.direction==='OWED_TO_COMPANY')debit=total;else credit=total;}
   else if(d.kind==='CHALLAN'){if(p.entryVersion===2){try{const computed=discount(total,p.discountMode,p.discountValue);if(canonical(computed)!==canonical(p.discountSummary)||d.sale_subtotal!==computed.subtotal||d.discount_mode!==computed.mode||d.discount_value!==computed.value||d.discount_amount!==computed.amount)mismatches.push('Discount evidence '+d.id);total=cents(computed.total);}catch{mismatches.push('Invalid discount '+d.id);}}debit=total;if(d.official_number!==dcNumber(d.sequence))mismatches.push('Number '+d.id);}
-  else if(d.kind==='PURCHASE'){credit=total;if(p.paidImmediately)debit=total;}
+  else if(d.kind==='PURCHASE'){credit=total;if(p.paidImmediately)debit=isNonStock(p)?cents(p.paymentAmount,{zero:true}):total;}
   else if(d.kind==='CLIENT_PAYMENT'){total=cents(p.amount);credit=total;}
   else if(d.kind==='VENDOR_PAYMENT'){total=cents(p.amount);debit=total;}
   else if(d.kind==='EXPENSE'){total=cents(p.amount);if(p.paymentStatus!=='PAID'||!p.category||!p.description||!p.payee||!p.reference||!['CASH','BANK_TRANSFER'].includes(p.method)||d.party_id)mismatches.push('Paid expense evidence '+d.id);}

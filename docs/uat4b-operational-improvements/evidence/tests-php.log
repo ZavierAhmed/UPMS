@@ -1,0 +1,10 @@
+PHPUnit 12.5.42 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.36
+Configuration: C:\Users\zasah\source\repos\UPMS\upms.php\phpunit.xml
+
+.............................................                     45 / 45 (100%)
+
+Time: 00:02.429, Memory: 40.00 MB
+
+[30;42mOK (45 tests, 173 assertions)[0m

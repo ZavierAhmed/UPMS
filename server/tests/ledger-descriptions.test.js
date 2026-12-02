@@ -10,3 +10,7 @@ test('classified ledger keeps all immutable item names and exact numeric custom 
 test('classified ledger keeps recorded fallback if any historical line is missing',()=>{
  for(const lines of [[],[{}],[{description:'Known'},{}]])assert.equal(challanLedgerDescription('01',lines,'Recorded (01)'),'Recorded (01)');
 });
+
+test('formats immutable quantity and rate per item, preserving custom references',()=>{
+ assert.equal(challanLedgerDescription('01',[{description:'1 LTR MG',quantity:'500',rate:'75.000000'},{description:'700 ML SHELL',quantity:'1000.000000',rate:'72.00'}],'Recorded'),'1 LTR MG (01)\nQty: 500 × Rs. 75.00\n700 ML SHELL (01)\nQty: 1,000 × Rs. 72.00');
+});

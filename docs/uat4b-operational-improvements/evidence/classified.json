@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "journalUnchanged": true,
+  "results": [
+    {
+      "ledgerType": "GST",
+      "transactions": 9,
+      "balance": "12626.46",
+      "postedQuantityAndRate": true
+    },
+    {
+      "ledgerType": "NON_GST",
+      "transactions": 14,
+      "balance": "10910.23",
+      "postedQuantityAndRate": true
+    }
+  ]
+}

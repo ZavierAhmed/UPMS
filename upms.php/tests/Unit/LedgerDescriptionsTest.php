@@ -32,6 +32,13 @@ final class LedgerDescriptionsTest extends TestCase
         }
     }
 
+    public function test_posted_quantity_and_selling_rate_are_exact_and_grouped(): void
+    {
+        $d=['kind'=>'CHALLAN','official_number'=>'DC-1','payload'=>['customChallanNumber'=>'01']];
+        $lines=[['snapshot'=>['description'=>'1 LTR MG'],'quantity'=>'500','rate'=>'75.00'],['snapshot'=>['description'=>'700 ML SHELL'],'quantity'=>'1000','rate'=>'72.00']];
+        self::assertSame("1 LTR MG (01)\nQty: 500 × Rs. 75.00\n700 ML SHELL (01)\nQty: 1,000 × Rs. 72.00", LedgerDescriptions::challan($d,$lines,'Recorded'));
+    }
+
     public function test_unrelated_transactions_remain_verbatim(): void
     {
         foreach (['CLIENT_PAYMENT','CHALLAN_RETURN','FINANCIAL_REFUND','CLIENT_OPENING','VENDOR_PAYMENT'] as $kind) {

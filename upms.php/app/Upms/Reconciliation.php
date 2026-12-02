@@ -208,7 +208,10 @@ final class Reconciliation
             $debit = $credit = $total = N::zero();
             $expectedStock = [];
             try {
-                if (in_array($d['kind'], ['STOCK_OPENING', 'PRODUCTION', 'PURCHASE', 'CHALLAN', 'STOCK_CORRECTION'], true)) {
+                if (NonStockPurchase::is($p)) {
+                    $total = Exact::cents(NonStockPurchase::total($p));
+                    if ($ls || $ss || BusinessCommand::json(NonStockPurchase::prepare($p)) !== BusinessCommand::json($p)) { $mismatches[] = 'Non-stock purchase evidence '.$d['id']; }
+                } elseif (in_array($d['kind'], ['STOCK_OPENING', 'PRODUCTION', 'PURCHASE', 'CHALLAN', 'STOCK_CORRECTION'], true)) {
                     if (count($ls) !== count($p['lines'])) {
                         $mismatches[] = 'Line count '.$d['id'];
                     }
@@ -329,7 +332,7 @@ final class Reconciliation
                 } elseif ($d['kind'] === 'PURCHASE') {
                     $credit = $total;
                     if ($p['paidImmediately'] ?? false) {
-                        $debit = $total;
+                        $debit = NonStockPurchase::is($p) ? Exact::cents($p['paymentAmount'], zero:true) : $total;
                     }
                 } elseif (in_array($d['kind'], ['CLIENT_PAYMENT', 'VENDOR_PAYMENT'], true)) {
                     $total = self::cents(json_decode($d['payload'], false, flags: JSON_THROW_ON_ERROR)->amount ?? null, zero: false);

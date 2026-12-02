@@ -47,6 +47,7 @@ final class V1Input
             ...($expenseEnabled ? ['categoryId' => ['id','optional'],'employeeId' => ['id','optional'],'businessExpenseConfirmed' => ['bool','optional'],'expensePurpose' => ['enum',['BUSINESS_EXPENSE'],'optional']] : []),
             ...($moneyEnabled ? ['moneyAccountId' => ['id', 'optional']] : []),
             'kind' => ['enum', array_keys(SimpleV1::EVENTS)], 'date' => ['date'], 'partyId' => ['id', 'nullable', 'default', null], 'originalId' => ['id', 'optional'],
+            'nonStock' => ['bool','optional'], 'nonStockLines' => ['nonStockLines','optional'], 'paymentAmount' => ['string','optional'],
             'customChallanNumber' => ['text',40,0,'optional'],
             'reference' => ['text', 150, 0, 'default', ''], 'remarks' => ['text', 1000, 0, 'default', ''], 'reason' => ['text', 500, 0, 'default', ''],
             'amount' => ['string', 'default', '0'], 'discountMode' => ['enum', ['NONE', 'FIXED', 'PERCENT'], 'default', 'NONE'], 'discountValue' => ['string', 'default', '0'],
@@ -157,6 +158,13 @@ final class V1Input
                     $aborted = $aborted || !is_string($v);
                     $d = is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $v) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $v) : false;
                     $valid = $d && $d->format('Y-m-d') === $v;
+                    break;
+                case 'nonStockLines':
+                    $valid = is_array($v) && count($v) <= 100;
+                    if ($valid) { $v = array_map(function($line) use (&$errors, &$aborted, $path) {
+                        if (!is_object($line)) { self::issue($errors, $path); return []; }
+                        return self::parse($line, ['description'=>['text',500,1],'quantity'=>['string'],'rate'=>['string']], $path.'.', true, $errors, $aborted);
+                    }, $v); }
                     break;
                 case 'lines':
                     $aborted = $aborted || !is_array($v);

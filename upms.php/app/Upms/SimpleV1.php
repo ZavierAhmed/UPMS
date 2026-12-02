@@ -174,7 +174,7 @@ final class SimpleV1
         $rows = $this->db->rows('SELECT j.*,d.date,d.official_number,d.kind,d.payload FROM v1_party_journal j JOIN v1_documents d ON d.id=j.document_id WHERE j.party_id=? ORDER BY d.date,j.id', [$id]);
         $challanLines = [];
         if ($party['kind'] === 'CLIENT') {
-            foreach ($this->db->rows("SELECT l.document_id,l.snapshot FROM v1_lines l JOIN v1_documents d ON d.id=l.document_id WHERE d.party_id=? AND d.kind='CHALLAN' AND d.status='POSTED' ORDER BY l.document_id,l.line_no", [$id]) as $line) {
+            foreach ($this->db->rows("SELECT l.document_id,l.snapshot,l.quantity,l.rate FROM v1_lines l JOIN v1_documents d ON d.id=l.document_id WHERE d.party_id=? AND d.kind='CHALLAN' AND d.status='POSTED' ORDER BY l.document_id,l.line_no", [$id]) as $line) {
                 $challanLines[(string) $line['document_id']][] = $line;
             }
         }
@@ -208,6 +208,7 @@ final class SimpleV1
                 $entry['displayParticulars'] = str_replace($p['originalReference'], $display['originalDisplayNumber'], $r['particulars']);
             }
             if (!isset($f['reference']) || $f['reference'] === '' || str_contains(mb_strtolower(implode(' ', [$entry['reference'], $entry['originalReference'], $entry['externalReference'], $entry['chequeReference'], $entry['displayReference'] ?? '', $entry['originalDisplayReference'] ?? ''])), mb_strtolower((string) $f['reference']))) {
+                if (NonStockPurchase::is($p)) { $entry['displayParticulars'] = NonStockPurchase::description($p); }
                 $records[] = $entry;
             }
         }
@@ -276,7 +277,7 @@ final class SimpleV1
             foreach ($p['lines'] ?? [] as $line) {
                 $quantity = $quantity->plus($line['quantity']);
             }
-            $r = ['id' => (string) $d['id'], 'date' => $d['date'], 'reference' => $d['official_number'] ?: (BusinessCommand::truthy($p['reference'] ?? '') ? $p['reference'] : 'Entry '.$d['id']), 'originalReference' => $p['originalReference'] ?? '', 'externalReference' => $p['reference'] ?? '', 'chequeReference' => $p['chequeReference'] ?? '', 'kind' => $d['kind'], 'type' => $type, 'party' => $party, 'partyId' => $d['party_id'] ? (string) $d['party_id'] : '', 'particulars' => $d['kind'] === 'CHALLAN_RETURN' ? $type.' / '.$p['originalReference'] : (BusinessCommand::truthy($p['description'] ?? '') ? $p['description'] : (BusinessCommand::truthy($p['remarks'] ?? '') ? $p['remarks'] : $type)), 'amount' => $d['total'], 'effect' => $d['kind'] === 'PURCHASE' && ($p['paidImmediately'] ?? false) ? 'Purchase recorded and paid' : $effect, 'method' => $d['kind'] === 'PURCHASE' && !($p['paidImmediately'] ?? false) ? '' : ($p['method'] ?? ''), 'quantity' => (string) $quantity];
+            $r = ['id' => (string) $d['id'], 'date' => $d['date'], 'reference' => $d['official_number'] ?: (BusinessCommand::truthy($p['reference'] ?? '') ? $p['reference'] : 'Entry '.$d['id']), 'originalReference' => $p['originalReference'] ?? '', 'externalReference' => $p['reference'] ?? '', 'chequeReference' => $p['chequeReference'] ?? '', 'kind' => $d['kind'], 'type' => NonStockPurchase::is($p) ? 'Purchasing (Without Stock)' : $type, 'party' => $party, 'partyId' => $d['party_id'] ? (string) $d['party_id'] : '', 'particulars' => $d['kind'] === 'CHALLAN_RETURN' ? $type.' / '.$p['originalReference'] : (BusinessCommand::truthy($p['description'] ?? '') ? $p['description'] : (BusinessCommand::truthy($p['remarks'] ?? '') ? $p['remarks'] : (NonStockPurchase::is($p) ? NonStockPurchase::description($p) : $type))), 'amount' => $d['total'], 'effect' => $d['kind'] === 'PURCHASE' && ($p['paidImmediately'] ?? false) ? (NonStockPurchase::is($p) ? 'Purchase recorded; payment '.$p['paymentAmount'] : 'Purchase recorded and paid') : $effect, 'method' => $d['kind'] === 'PURCHASE' && !($p['paidImmediately'] ?? false) ? '' : ($p['method'] ?? ''), 'quantity' => (string) $quantity];
             if ((!empty($f['from']) && $r['date'] < $f['from']) || (!empty($f['to']) && $r['date'] > $f['to']) || (!empty($f['type']) && $r['kind'] !== $f['type']) || (isset($f['party']) && !str_contains(mb_strtolower($r['party']), mb_strtolower($f['party'])))) {
                 continue;
             }
@@ -308,7 +309,7 @@ final class SimpleV1
                 'CLIENT_PAYMENT' => ['clientReceipts'], 'VENDOR_PAYMENT' => ['vendorPayments'], 'EXPENSE' => ['expensesRecorded', 'expensesPaid'], default => [],
             };
             foreach ($keys as $key) {
-                $totals[$key] = $totals[$key]->plus($n);
+                $totals[$key] = $totals[$key]->plus($key === 'vendorPayments' && NonStockPurchase::is($p) ? Exact::cents($p['paymentAmount'], zero:true) : $n);
             }
             if ($r['kind'] === FinancialCorrections::KIND) {
                 foreach (['clientRefunds','vendorRecoveries','expenseRefunds'] as $key) {

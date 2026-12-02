@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "schema": "upms_test_php_money_1796207224400",
+  "cases": [
+    {
+      "payment": "0.00",
+      "total": "20000.00",
+      "noInventoryEffects": true,
+      "exactJournal": true,
+      "idempotent": true,
+      "duplicateRejected": true
+    },
+    {
+      "payment": "8000.00",
+      "total": "20000.00",
+      "noInventoryEffects": true,
+      "exactJournal": true,
+      "idempotent": true,
+      "duplicateRejected": true
+    },
+    {
+      "payment": "20000.00",
+      "total": "20000.00",
+      "noInventoryEffects": true,
+      "exactJournal": true,
+      "idempotent": true,
+      "duplicateRejected": true
+    }
+  ],
+  "openingAndStockPurchasePassed": true,
+  "historicalNameQuantityRatePassed": true,
+  "multipleItemsPassed": true,
+  "overpaymentRejected": true,
+  "unsupportedStockCorrectionRejected": true,
+  "reconciliationMatched": true,
+  "guardsUnchanged": 133,
+  "phpClassification": "Existing unclassified vendor ledger; GST/NON_GST unavailable in PHP"
+}

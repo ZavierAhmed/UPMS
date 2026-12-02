@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "actualUiNonStockSaveAndPost": true,
+  "liveTotal": true,
+  "ledgerQuantityRate": true,
+  "actualPrintActions": 3,
+  "actualExcelActions": 1
+}

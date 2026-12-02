@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "files": 3,
+  "pages": 4,
+  "results": [
+    {
+      "file": "customer-ledger.pdf",
+      "pages": 1,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "non-stock-purchase.pdf",
+      "pages": 1,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    },
+    {
+      "file": "weekly.pdf",
+      "pages": 2,
+      "passed": true,
+      "logo": true,
+      "identity": true,
+      "noBrowserMetadata": true,
+      "noBlankPages": true
+    }
+  ]
+}

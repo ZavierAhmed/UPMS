@@ -7,4 +7,4 @@ export function moneyEffect(p,amount,accounts=[]){
  return {account:a,blocked:Boolean(reason),reason,text:reason||`${credit?'Receiving':'Paying'} account: ${a.name} · ${credit?'add':'deduct'} PKR ${money(n)} · expected balance PKR ${money(credit?balance+n:balance-n)}.`,result:!reason?money(credit?balance+n:balance-n):null};
 }
 
-export function documentMoneyAmount(d){return d.lines?.length?money(d.lines.reduce((n,l)=>n+(cents(l.amount)||0n),0n)):d.payload.amount;}
+export function documentMoneyAmount(d){return d.payload.nonStock?d.payload.paymentAmount:d.lines?.length?money(d.lines.reduce((n,l)=>n+(cents(l.amount)||0n),0n)):d.payload.amount;}

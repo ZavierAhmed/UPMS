@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "test": "INSUFFICIENT",
+      "status": 409,
+      "allFinancialAndStockEffectsRolledBack": true
+    },
+    {
+      "test": "UNVERIFIED",
+      "status": 409,
+      "allFinancialAndStockEffectsRolledBack": true
+    },
+    {
+      "test": "NON_STOCK_INVENTORY_RETURN",
+      "status": 400
+    },
+    {
+      "test": "PROTECTED_ACCOUNT_CREATION",
+      "rejected": true,
+      "applicationCreationAvailable": false
+    },
+    {
+      "test": "DOCUMENT_DISCOUNT",
+      "subtotal": "20000.00",
+      "discount": "100.00",
+      "total": "19900.00",
+      "noStockEffect": true
+    },
+    {
+      "test": "REGISTER_TOTALS",
+      "purchases": "80150.00",
+      "vendorPayments": "28000.00",
+      "independentExactSqlComparison": true
+    }
+  ]
+}

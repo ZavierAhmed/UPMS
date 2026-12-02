@@ -110,7 +110,7 @@ final class MoneyDocuments
         if (!config('upms.money_accounts_enabled', false) || !self::required($p)) {
             return null;
         }
-        return (new MoneyAccounts($this->db))->postDocument($d, $p, $amount, $user);
+        return (new MoneyAccounts($this->db))->postDocument($d, $p, NonStockPurchase::is($p) ? $p['paymentAmount'] : $amount, $user);
     }
 
     /** Compare immutable canonical claims to posted version-marked sources, in both directions. */
@@ -140,7 +140,7 @@ final class MoneyDocuments
             if (!$d || $d['status'] !== 'POSTED' || ($p['moneyIntegrationVersion'] ?? '') !== self::VERSION || !self::required($p)
                 || (!in_array($p['method'] ?? '', ['CASH', 'BANK_TRANSFER'], true) && !self::cheque($p))
                 || ($types[$account] ?? '') !== (($p['method'] ?? '') === 'CASH' ? 'CASH_HOLDER' : 'BANK')
-                || $b['source_key'] !== MoneyAccounts::sourceKey($id) || $b['date'] !== $d['date'] || $b['amount'] !== $d['total']
+                || $b['source_key'] !== MoneyAccounts::sourceKey($id) || $b['date'] !== $d['date'] || $b['amount'] !== (NonStockPurchase::is($p) ? $p['paymentAmount'] : $d['total'])
                 || (string)$b['actor_id'] !== $poster || $b['kind'] !== ($credit ? 'SOURCE_CREDIT' : 'SOURCE_DEBIT')
                 || ($credit ? ((string)$b['to_account_id'] !== $account || $b['from_account_id'] !== null) : ((string)$b['from_account_id'] !== $account || $b['to_account_id'] !== null))) {
                 $findings[] = ['code' => 'DOCUMENT_MONEY_EFFECT_MISMATCH', 'documentId' => $id, 'batchId' => (string)$b['id']];

@@ -24,7 +24,16 @@ final class LedgerDescriptions
             if (!is_string($name) || trim($name) === '') {
                 return $fallback.' ('.$number.')';
             }
-            $descriptions[] = $name.' ('.$number.')';
+            $detail = $name.' ('.$number.')';
+            if (is_string($line['quantity'] ?? null) && is_string($line['rate'] ?? null)
+                && preg_match('/^[0-9]+(?:\.[0-9]+)?$/D', $line['quantity']) && preg_match('/^[0-9]+(?:\.[0-9]{1,2})?$/D', $line['rate'])) {
+                $parts = explode('.', $line['quantity']);
+                $qty = preg_replace('/\B(?=(?:[0-9]{3})+(?![0-9]))/', ',', $parts[0]).(isset($parts[1]) ? '.'.rtrim($parts[1], '0') : '');
+                $qty = rtrim($qty, '.');
+                $rate = explode('.', $line['rate']);
+                $detail .= "\nQty: ".$qty.' × Rs. '.$rate[0].'.'.str_pad($rate[1] ?? '', 2, '0');
+            }
+            $descriptions[] = $detail;
         }
         return $descriptions ? implode("\n", $descriptions) : $fallback.' ('.$number.')';
     }

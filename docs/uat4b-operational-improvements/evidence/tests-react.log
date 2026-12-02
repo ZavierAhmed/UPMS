@@ -1,0 +1,16 @@
+
+> upms.client@0.0.0 test
+> vitest run --maxWorkers=4 src/test/MoneyDocumentIntegration.test.jsx src/test/NonStockLines.test.jsx src/test/ClassifiedLedgerDescription.test.jsx src/test/ReportWorkbook.test.js src/test/HaftaReport.test.jsx src/test/MoneyAccounts.test.jsx
+
+
+ RUN  v5.0.5 C:/Users/zasah/source/repos/UPMS/upms.client
+
+
+ Test Files  6 passed (6)
+      Tests  27 passed (27)
+   Start at  15:42:01
+   Duration  5.97s (environment 64%, tests 19%, setup 12%, transform 3%, import 2%)
+
+Environment  jsdom was created 6 times · 11.55s total, 64% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments

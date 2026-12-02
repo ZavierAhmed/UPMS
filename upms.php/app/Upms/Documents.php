@@ -64,6 +64,7 @@ final class Documents
         $p = V1Input::document($raw, (bool) config('upms.money_accounts_enabled', false), (bool) config('upms.expense_masters_enabled', false), (bool) config('upms.employee_hafta_enabled', false), $cheque !== null);
         if ($cheque !== null) { $p['chequeRecognitionVersion']=ChequeSchema::VERSION; $p['chequeSource']=$cheque; (new Cheques($this->db))->validatePayment($p); }
         self::supported($p['kind']);
+        $p = NonStockPurchase::prepare($p);
         V1Input::uniqueLines($p['lines']);
         if ($p['kind'] === 'CHALLAN_RETURN') {
             $p = (new ChallanReturns($this->db, $this->records))->prepare($p);
@@ -179,6 +180,7 @@ final class Documents
             throw new ApiError(409, 'IMMUTABLE_DOCUMENT');
         }
         $p = SimpleV1::payload($d);
+        if (NonStockPurchase::is($p) && BusinessCommand::json(NonStockPurchase::prepare($p)) !== BusinessCommand::json($p)) { throw new ApiError(409, 'NON_STOCK_REVIEW_REQUIRED'); }
         if ($hasInitial && $p['kind'] !== 'PRODUCTION') { throw new ApiError(400,'FIRST_PRODUCTION_INPUT_REQUIRED'); }
         ChallanNumbers::beforePost($this->db, $p);
         (new EmployeeHafta($this->db))->beforePost($p, $user);
@@ -223,7 +225,9 @@ final class Documents
                 }
             }
         }
-        if (in_array($p['kind'], ['STOCK_OPENING', 'PRODUCTION', 'PURCHASE', 'CHALLAN', 'STOCK_CORRECTION'], true)) {
+        if (NonStockPurchase::is($p)) {
+            $total = Exact::cents(NonStockPurchase::total($p));
+        } elseif (in_array($p['kind'], ['STOCK_OPENING', 'PRODUCTION', 'PURCHASE', 'CHALLAN', 'STOCK_CORRECTION'], true)) {
             $total = (new StockPosting($this->db, $this->records))->apply($d, $p, $control);
         } elseif ($p['lines']) {
             throw new ApiError(400, 'UNEXPECTED_BOTTLE_LINES');
@@ -256,7 +260,8 @@ final class Documents
                 }
                 $this->journal($d, $party, Exact::money($total), '0.00', 'Delivery challan sale');
             } elseif ($p['kind'] === 'PURCHASE') {
-                $this->journal($d, $party, $p['paidImmediately'] ? Exact::money($total) : '0.00', Exact::money($total), $p['paidImmediately'] ? 'Bottle purchase paid immediately; method reference only' : 'Bottle purchase payable');
+                $paid = NonStockPurchase::is($p) ? $p['paymentAmount'] : ($p['paidImmediately'] ? Exact::money($total) : '0.00');
+                $this->journal($d, $party, $paid, Exact::money($total), NonStockPurchase::is($p) ? 'Purchasing (Without Stock)' : ($p['paidImmediately'] ? 'Bottle purchase paid immediately; method reference only' : 'Bottle purchase payable'));
                 if ($p['paidImmediately'] && (! isset($p['method']) || $p['method'] === 'CHEQUE_RECEIVED' || $p['reference'] === '')) {
                     throw new ApiError(400, 'IMMEDIATE_PAYMENT_METHOD_AND_REFERENCE_REQUIRED');
                 }
