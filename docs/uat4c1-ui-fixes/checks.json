@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "existingItemSearch": true,
+  "customDescriptions": true,
+  "addRemove": true,
+  "draftSaveReopen": true,
+  "subtotal": "350.00",
+  "discount": "10.00",
+  "total": "340.00",
+  "payment": "25",
+  "outstanding": "315.00",
+  "nonStockPayload": true,
+  "inventoryIdsInPurchasePayload": false,
+  "addVendorBesideVendor": true,
+  "noOverflowWidths": [
+    390,
+    760,
+    1024,
+    1440
+  ],
+  "ordinaryStockForm": true,
+  "financialPostingPerformed": false,
+  "javascriptErrors": []
+}
