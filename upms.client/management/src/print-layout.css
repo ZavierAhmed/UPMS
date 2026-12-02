@@ -50,3 +50,6 @@
 /* Preserve item-per-line ledger descriptions on screen and in printed output. */
 .party-ledger-report td:nth-child(2){white-space:pre-line}
 @media print{.demo-banner,.testing-banner,.environment-banner{display:none!important}.simple-v1.management .party-ledger-report td:nth-child(2){white-space:pre-line!important}}
+
+/* Keep the PDF preparation frame off screen without inline style permissions. */
+.report-export-frame{position:fixed;left:-20000px;top:0;width:1120px;height:800px}

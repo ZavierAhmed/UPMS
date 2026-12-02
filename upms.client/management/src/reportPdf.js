@@ -6,7 +6,8 @@ export async function createReportPdf(root=document.querySelector('main')) {
  if(!root)throw Error('No report is open.');
  const frame=document.createElement('iframe');
  frame.title='Preparing report PDF';
- frame.style.cssText='position:fixed;left:-20000px;top:0;width:1120px;height:800px';
+ frame.className='report-export-frame';
+ let printStyleUrl;
  document.body.append(frame);
  try {
   const target=frame.contentDocument;
@@ -24,7 +25,10 @@ export async function createReportPdf(root=document.querySelector('main')) {
   function rules(list){for(const rule of list){if(rule.media?.mediaText.includes('print'))printRules.push(rule.cssText.replace(/@media[^{]+\{/, '@media all {'));else if(rule.cssRules)rules(rule.cssRules);}}
   for(const sheet of target.styleSheets)rules(sheet.cssRules);
   for(const style of target.querySelectorAll('style[media="print"]'))style.media='all';
-  const style=target.createElement('style');style.textContent=printRules.join('\n')+'\n.demo-banner,.testing-banner,.environment-banner,nav,button,input,select,textarea,dialog,.no-print{display:none!important}';target.head.append(style);
+  const style=target.createElement('link');style.rel='stylesheet';
+  printStyleUrl=URL.createObjectURL(new Blob([printRules.join('\n')+'\n.demo-banner,.testing-banner,.environment-banner,nav,button,input,select,textarea,dialog,.no-print{display:none!important}'],{type:'text/css'}));
+  style.href=printStyleUrl;
+  await new Promise((resolve,reject)=>{style.onload=resolve;style.onerror=()=>reject(Error('Report print styles could not load.'));target.head.append(style);});
   const main=target.querySelector('main');
   const portrait=!!main.querySelector('.v1-challan');
   const doc=new jsPDF({orientation:portrait?'portrait':'landscape',format:main.querySelector('.paper-A3')?'a3':'a4'});
@@ -77,7 +81,7 @@ export async function createReportPdf(root=document.querySelector('main')) {
   const pages=doc.getNumberOfPages();
   for(let page=1;page<=pages;page++){doc.setPage(page);doc.setFontSize(8).text('Page '+page+' of '+pages,width-14,height-7,{align:'right'});}
   return doc;
- }finally{frame.remove();}
+ }finally{frame.remove();if(printStyleUrl)URL.revokeObjectURL(printStyleUrl);}
 }
 
 export async function printReport(){
