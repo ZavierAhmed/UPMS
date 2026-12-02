@@ -1,0 +1,24 @@
+{
+  "challan": {
+    "pages": 1,
+    "logo": true,
+    "totalsMatch": true,
+    "screenControlsExcluded": true,
+    "testingBannerExcluded": true,
+    "browserMetadataExcluded": true
+  },
+  "customer-ledger": {
+    "pages": 1,
+    "logo": true,
+    "totalsMatch": true,
+    "screenControlsExcluded": true,
+    "testingBannerExcluded": true,
+    "browserMetadataExcluded": true
+  },
+  "xlsx": {
+    "zipIntegrity": true,
+    "companyMetadata": true,
+    "ledgerClosingMatches": true,
+    "quantitiesAndRates": true
+  }
+}

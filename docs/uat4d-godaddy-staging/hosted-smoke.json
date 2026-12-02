@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "actualHostedHttps": true,
+  "financialPosts": 0,
+  "accountsCreated": 0,
+  "consoleErrors": [],
+  "httpFailures": [],
+  "creationDisabled": true,
+  "login": true,
+  "dashboard": true,
+  "existingChallanPdf": true,
+  "customerLedgerPdf": true,
+  "customerLedgerExcel": true,
+  "nonStockUi": true,
+  "mobileNoOverflow": true,
+  "existingMoneyAccounts": 4,
+  "noCreationButton": true,
+  "stateReadiness": true,
+  "applicationSource": "bfd7520bd4a5a336839be5b6988c62cf8caf15ea",
+  "views": [
+    "existing posted challan",
+    "existing customer ledger",
+    "non-stock purchase preview",
+    "existing money accounts"
+  ],
+  "nonBlockingCspWarnings": {
+    "providerTelemetryBlocks": 5,
+    "bundledHelperStyleBlocks": 1
+  }
+}
