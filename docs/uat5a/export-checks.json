@@ -1,0 +1,16 @@
+{
+  "stockPdf": {
+    "pages": 1,
+    "logo": true,
+    "totalsMatch": true,
+    "coverageAndClarification": true,
+    "obsoleteCostsAndControlsAbsent": true
+  },
+  "stockExcel": {
+    "quantityPriceAndValueNumeric": true,
+    "unknownPricesUnavailable": true,
+    "partialCoverageExplicit": true,
+    "totalsMatch": true,
+    "obsoleteCostsAbsent": true
+  }
+}

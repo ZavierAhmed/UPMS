@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "financialRowsUnchanged": true,
+  "balancesUnchanged": true,
+  "inventoryUnchanged": true,
+  "postedCountsUnchanged": true,
+  "guards": 133,
+  "runtimeGrantsUnchanged": true,
+  "productionConnections": 0,
+  "productionModified": false,
+  "authorizationUnchanged": true
+}

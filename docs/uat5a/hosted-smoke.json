@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "actualHostedHttps": true,
+  "applicationSource": "9031149bbeeb70c307f0bcc61b09b4a77f8c86ca",
+  "financialWrites": 0,
+  "consoleErrors": [],
+  "httpFailures": [],
+  "expectedCspBlocks": 2,
+  "login": true,
+  "stockQuantitiesMatch": true,
+  "exactCatalogValuation": true,
+  "missingPricesExplicit": true,
+  "obsoleteCostsAbsent": true,
+  "zeroStockAndUnverifiedCoverage": true,
+  "filteredTotalsMatch": true,
+  "priceAndStockValueSorting": true,
+  "desktopAndMobile": true,
+  "summary": {
+    "availableItems": 4,
+    "availableQuantity": "6009",
+    "unverifiedStockItems": 1,
+    "estimatedSellingValue": "448935.00",
+    "missingSellingPrices": 1,
+    "sellingComplete": false
+  }
+}
