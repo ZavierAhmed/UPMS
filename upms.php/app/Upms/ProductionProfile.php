@@ -30,7 +30,7 @@ final class ProductionProfile
         if (!$private || is_link($c['privateRoot']) || (PHP_OS_FAMILY !== 'Windows' && (fileperms($private) & 0077))) {
             throw new ApiError(503, 'PRODUCTION_PRIVATE_ROOT_REJECTED');
         }
-        foreach (array_filter([$real, $private, $c['passwordFile'], $c['caFile'] ?? null, $c['approvalFile'] ?? null, $c['credentialsFile'] ?? null, isset($c['credentialsFile']) ? $c['credentialsFile'].'.handoff' : null, $c['receiptFile'] ?? null, $c['crudRiskApprovalFile'] ?? null, $c['guardEvidenceFile'] ?? null, $c['cumulativeEvidenceFile'] ?? null, $c['activationApprovalFile'] ?? null, $c['recoveryEvidenceFile'] ?? null]) as $candidate) {
+        foreach (array_filter([$real, $private, $c['passwordFile'], $c['caFile'] ?? null, $c['approvalFile'] ?? null, $c['credentialsFile'] ?? null, isset($c['credentialsFile']) ? $c['credentialsFile'].'.handoff' : null, $c['receiptFile'] ?? null, $c['crudRiskApprovalFile'] ?? null, $c['guardEvidenceFile'] ?? null, $c['cumulativeEvidenceFile'] ?? null, $c['activationApprovalFile'] ?? null, $c['recoveryEvidenceFile'] ?? null, $c['sharedHostingMigrationFile'] ?? null]) as $candidate) {
             $file = realpath($candidate);
             if (!$file && in_array($candidate, [$c['credentialsFile'] ?? null, isset($c['credentialsFile']) ? $c['credentialsFile'].'.handoff' : null, $c['receiptFile'] ?? null], true) && realpath(dirname($candidate))) {
                 $file = realpath(dirname($candidate)).DIRECTORY_SEPARATOR.basename($candidate);
@@ -70,10 +70,13 @@ final class ProductionProfile
             && ($c['cumulativeCleanApproved']??false) === true && ($c['emptyTargetInitializationApproved']??false) === true;
         $recoveryVerification = $cumulative && $mode === 'cumulative-recovery-verification'
             && ($c['cumulativeRecoveryApproved']??false) === true;
+        $migratedStaging = $cumulative && ($c['schema']??'') === 'upms_stage_5'
+            && $mode === 'approved-production-runtime' && ($c['sharedHostingMigrationApproved']??false) === true
+            && isset($c['sharedHostingMigrationFile'],$c['sharedHostingMigrationSha256']);
         if ($mode === 'cumulative-recovery-verification' && !$recoveryVerification) {
             throw new ApiError(503,'CUMULATIVE_RECOVERY_SCOPE_REJECTED');
         }
-        $approved = is_array($c) && ($readOnly ? ($c['readOnlyMetadataApproved'] ?? false) === true : (($c['hostingVerified'] ?? false) === true && (($c['backupRestoreVerified'] ?? false) === true || $inspection || $emptyInitialization || $recoveryVerification || LegacyRecoveryWaiver::valid($c))));
+        $approved = is_array($c) && ($readOnly ? ($c['readOnlyMetadataApproved'] ?? false) === true : (($c['hostingVerified'] ?? false) === true && (($c['backupRestoreVerified'] ?? false) === true || $inspection || $emptyInitialization || $recoveryVerification || $migratedStaging || LegacyRecoveryWaiver::valid($c))));
         if (!is_array($c) || !$approved || ($c['enabled'] ?? false) !== true || ($c['mode'] ?? '') !== $mode || !in_array($mode, ['approved-production-runtime','one-time-production-maintenance','one-time-clean-initialization','reviewed-clean-activation','read-only-transport-verification','one-time-sql-import-finalization','cumulative-recovery-verification'], true)) {
             throw new ApiError(503, 'PRODUCTION_PROFILE_DISABLED');
         }

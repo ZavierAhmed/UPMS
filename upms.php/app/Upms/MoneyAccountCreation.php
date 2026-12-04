@@ -17,6 +17,7 @@ final class MoneyAccountCreation
     }
     public static function guard(string $runtime): string
     {
+        if (SharedMoneyAccountCreation::enabled()) { return SharedMoneyAccountCreation::guard($runtime); }
         self::body($runtime);
         return "BEGIN DECLARE allowed INT DEFAULT 0; DECLARE CONTINUE HANDLER FOR SQLSTATE '42S02' SET allowed=0; IF SUBSTRING_INDEX(USER(),'@',1)='$runtime' THEN SELECT COUNT(*) INTO allowed FROM upms_money_account_capability c WHERE c.id=NEW.id AND BINARY c.code=BINARY NEW.code AND BINARY c.name=BINARY NEW.name AND BINARY c.type=BINARY NEW.type; IF allowed<>1 OR NOT EXISTS(SELECT 1 FROM v1_audit e WHERE e.action='money.account.created' AND e.reference=CONCAT('MA-CREATE:',NEW.id) AND JSON_UNQUOTE(JSON_EXTRACT(e.reason,'$.id'))=CAST(NEW.id AS CHAR) AND BINARY JSON_UNQUOTE(JSON_EXTRACT(e.reason,'$.code'))=BINARY NEW.code AND BINARY JSON_UNQUOTE(JSON_EXTRACT(e.reason,'$.name'))=BINARY NEW.name AND BINARY JSON_UNQUOTE(JSON_EXTRACT(e.reason,'$.type'))=BINARY NEW.type) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='UPMS_MONEY_PROTECTED'; END IF; END IF; END";
     }
@@ -32,6 +33,7 @@ final class MoneyAccountCreation
     {
         if (!self::available()) { throw new ApiError(503,'ACCOUNT_CREATION_NOT_ENABLED'); }
         if (!in_array('administrator',$user['roles'],true)) { throw new ApiError(403,'ACCOUNT_ADMIN_REQUIRED'); }
+        if (SharedMoneyAccountCreation::enabled()) { return SharedMoneyAccountCreation::create($db,$input,$user,$key,$session); }
         $p=self::input($input);self::verify($db->pdo());
         try {
             $q=$db->pdo()->prepare('CALL '.self::ROUTINE.'(?,?,?,?,?)');$q->execute([strtolower($key),$user['id'],$session,$p['name'],$p['type']]);$row=$q->fetch(PDO::FETCH_ASSOC);$q->closeCursor();
@@ -104,6 +106,7 @@ final class MoneyAccountCreation
     // Maintenance readers validate the same proof; writes must use the bound runtime identity.
     public static function verify(PDO $pdo, bool $reader = false): array
     {
+        if (SharedMoneyAccountCreation::enabled()) { return SharedMoneyAccountCreation::proof($pdo,$reader); }
         $path=config('upms.money_account_creation_evidence');$pin=config('upms.money_account_creation_evidence_sha256');
         if (!self::enabled()||!is_string($path)||!is_file($path)||is_link($path)||!is_string($pin)||!hash_equals($pin,hash_file('sha256',$path))) { throw new \RuntimeException('ACCOUNT_CREATION_PROOF_REQUIRED'); }
         $p=json_decode(file_get_contents($path),true,32,JSON_THROW_ON_ERROR);$actual=(string)$pdo->query('SELECT CURRENT_USER()')->fetchColumn();$runtime=$reader?($p['runtime']??''):$actual;$name=explode('@',$runtime)[0];
@@ -118,6 +121,7 @@ final class MoneyAccountCreation
     public static function baseline(PDO $pdo,array $accounts): array
     {
         if (!self::enabled()) { return $accounts; }
+        if (SharedMoneyAccountCreation::enabled()) { return SharedMoneyAccountCreation::baseline($pdo,$accounts); }
         self::verify($pdo,true);$created=[];$keys=[];
         foreach ($pdo->query("SELECT * FROM v1_audit WHERE action='money.account.created' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC) as $event) {
             $a=json_decode($event['reason'],true,32,JSON_THROW_ON_ERROR);

@@ -1,0 +1,5 @@
+import {readFile,writeFile,appendFile} from 'node:fs/promises';
+import {resolve} from 'node:path';import {spawn} from 'node:child_process';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';import {verifyUatEngine} from './php-7-5-engine-guard.mjs';
+await verifyUatEngine();const f=JSON.parse(await readFile('tmp/php-runtime/uat5b-current.json','utf8')),e=JSON.parse(await readFile('tmp/php-runtime/php2-engine.json','utf8'));
+const result=await new Promise((done,fail)=>{const p=spawn(resolve('tmp/php-runtime/bin/php.exe'),['upms.php/tests/Support/uat5b-migration-rehearsal.php'],{windowsHide:true,stdio:['pipe','pipe','pipe']});let out='';p.stdout.on('data',b=>out+=b);p.stderr.on('data',()=>{});p.on('error',fail);p.on('close',()=>{try{done(JSON.parse(out));}catch{fail(Error('Migration response invalid'));}});p.stdin.end(JSON.stringify({envPath:f.envPath,adminPassword:e.password}));});
+assert.equal(result.passed,true,JSON.stringify(result));await writeFile('tmp/uat5b/local/migration-rehearsal.json',JSON.stringify(result,null,2));console.log('47-table guarded migration rehearsal passed');

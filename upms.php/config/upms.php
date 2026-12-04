@@ -20,6 +20,7 @@ return [
     'cheque_guard_evidence' => env('UPMS_CHEQUE_GUARD_EVIDENCE', ''),
     'money_account_creation_writes_enabled' => env('UPMS_MONEY_ACCOUNT_CREATION_WRITES_ENABLED', true),
     'money_account_creation_enabled' => env('UPMS_MONEY_ACCOUNT_CREATION_ENABLED', false),
+    'money_account_creation_driver' => env('UPMS_MONEY_ACCOUNT_CREATION_DRIVER', 'routine'),
     'money_account_creation_evidence' => env('UPMS_MONEY_ACCOUNT_CREATION_EVIDENCE', ''),
     'money_account_creation_evidence_sha256' => env('UPMS_MONEY_ACCOUNT_CREATION_EVIDENCE_SHA256', ''),
     'money_accounts_enabled' => env('UPMS_MONEY_ACCOUNTS_ENABLED', false),

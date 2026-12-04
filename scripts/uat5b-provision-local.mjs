@@ -1,0 +1,17 @@
+import {appendFile,mkdir} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {randomBytes} from 'node:crypto';
+import {provisionChequeOwner} from './uat2-preview.mjs';
+import {extrasHelper} from './uat2a-workspace.mjs';
+import {atomicJson} from './uath1-workspace.mjs';
+import {verifyUatEngine} from './php-7-5-engine-guard.mjs';
+await verifyUatEngine();
+const evidence='tmp/uat5b/local';await mkdir(evidence,{recursive:true});
+const directory=resolve('tmp/php-runtime/uat5b-'+Date.now()),password=randomBytes(24).toString('hex');
+const binding=await provisionChequeOwner({directory,password,onStage:s=>console.log('provision '+s)}),envPath=resolve(directory,'test.env'),bindingPath=resolve(directory,'binding.json');
+const fixture={binding,envPath,bindingPath};await atomicJson(bindingPath,binding);
+await atomicJson(resolve(directory,'owner-login.json'),{username:'php-admin',password});
+await extrasHelper(fixture,'install');const proof=await extrasHelper(fixture,'verify');await atomicJson(resolve(directory,'cheque-guards.json'),proof);
+await appendFile(envPath,'UPMS_CHEQUE_EXTRAS_ENABLED=true\n');
+await atomicJson('tmp/php-runtime/uat5b-current.json',fixture);
+console.log('Fresh UAT5B guarded fixture ready');

@@ -59,6 +59,10 @@ final class MoneyAccounts
     {
         [$a,$b,$m,$audit] = $this->data();
         $r = self::reconcile($a, $b, $m, $audit);
+        if (MoneyAccountCreation::enabled() && SharedMoneyAccountCreation::enabled()) {
+            try { MoneyAccountCreation::baseline($this->db->pdo(),array_map(fn($r)=>['code'=>$r['code'],'name'=>$r['name'],'type'=>$r['type']],$a)); }
+            catch (\Throwable) { $r['matched']=false;$r['findings'][]=['code'=>'ACCOUNT_CREATION_INTEGRITY_INVALID']; }
+        }
         $linked = MoneyDocuments::reconcile($this->db->rows('SELECT * FROM v1_documents ORDER BY id'), $b, $a, $this->db->rows("SELECT * FROM v1_audit WHERE action='document.posted'"));
         $cheques=['matched'=>true,'findings'=>[]];
         if($chequeChecks && ChequeSchema::enabled()) { ChequeSchema::ready($this->db);$cheques=ChequeReconciliation::run((new Cheques($this->db))->data()); }

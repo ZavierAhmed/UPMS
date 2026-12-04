@@ -25,8 +25,9 @@ final class MoneySchema
         $row = $pdo->query('SELECT DATABASE() db,VERSION() version,@@port port,@@bind_address binding,@@datadir datadir')->fetch(PDO::FETCH_ASSOC);
         $pattern = $restore ? '/^upms_test_php_money_[0-9]+_restore$/D' : '/^upms_test_php_money_[0-9]+(?:_restore)?$/D';
         $expected = realpath(dirname(__DIR__, 3).'/tmp/php-runtime/php2-engine-1793148736638');
+        $fresh = realpath(dirname(__DIR__, 3).'/tmp/php-runtime/uat5b-engine');
         $normalize = static fn ($s) => strtolower(rtrim(str_replace('\\', '/', (string)$s), '/'));
-        if (PHP_SAPI !== 'cli' || !$expected || !preg_match($pattern, (string)$row['db']) || !str_starts_with($row['version'], '10.11.19-MariaDB') || (int)$row['port'] !== 3330 || $row['binding'] !== '127.0.0.1' || $normalize($row['datadir']) !== $normalize($expected)) {
+        if (PHP_SAPI !== 'cli' || !$expected || !preg_match($pattern, (string)$row['db']) || !str_starts_with($row['version'], '10.11.19-MariaDB') || (int)$row['port'] !== 3330 || $row['binding'] !== '127.0.0.1' || !in_array($normalize($row['datadir']),array_filter([$normalize($expected),$fresh?$normalize($fresh):null]),true)) {
             throw new \RuntimeException('ISOLATED_MONEY_ENGINE_REQUIRED');
         }
     }
@@ -71,6 +72,9 @@ final class MoneySchema
             throw new ApiError(503, 'MONEY_ACCOUNTS_DISABLED', publicMessage:'Money Accounts is not enabled for this deployment.', entry:false);
         }
         if (CumulativeProduction::uses($db->pdo())) {
+            if (MoneyAccountCreation::enabled() && SharedMoneyAccountCreation::enabled()) {
+                MoneyAccountCreation::baseline($db->pdo(),$db->rows('SELECT code,name,type FROM money_accounts ORDER BY id'));
+            }
             return;
         }
         if (config('upms.expense_masters_enabled', false)) {

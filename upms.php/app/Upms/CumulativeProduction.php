@@ -232,6 +232,10 @@ final class CumulativeProduction
 
     public static function authorization(PDO $pdo, array $profile, array $scope): void
     {
+        if (isset($profile['sharedHostingMigrationFile'])) {
+            SharedHostingStaging::authorization($pdo,$profile,$scope);
+            return;
+        }
         $approval = self::privateEvidence($profile, 'activationApproval');
         $recovery = self::privateEvidence($profile, 'recoveryEvidence');
         foreach ([$approval,$recovery] as $record) {
