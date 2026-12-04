@@ -1,0 +1,12 @@
+{
+    "passed": true,
+    "schema": "upms_stage_43",
+    "stockQuantityMatchesInventory": true,
+    "stockJournalMatchesInventory": true,
+    "unknownCostsNotInvented": true,
+    "ledgerComparisons": 10,
+    "allTimeAndPeriodLedgersMatch": true,
+    "unverifiedCostItems": 4,
+    "databaseWrites": 0,
+    "financialPosts": 0
+}

@@ -1,0 +1,26 @@
+{
+  "stockPdf": {
+    "pages": 1,
+    "logo": true,
+    "totalsMatch": true,
+    "filtersAndCoverage": true,
+    "screenControlsAndBrowserMetadataAbsent": true
+  },
+  "outstandingPdf": {
+    "pages": 1,
+    "logo": true,
+    "totalsMatch": true,
+    "filtersAndCoverage": true,
+    "screenControlsAndBrowserMetadataAbsent": true
+  },
+  "stockExcel": {
+    "quantitiesAndKnownSellingValuesNumeric": true,
+    "unknownCostsExplicit": true,
+    "partialSellingCoverageExplicit": true,
+    "totalsMatch": true
+  },
+  "outstandingExcel": {
+    "openingAndPeriodAndClosingValuesNumeric": true,
+    "filteredTotalsMatch": true
+  }
+}

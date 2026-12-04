@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "actualHostedHttps": true,
+  "applicationSource": "0579ec069d912d21235c8c852d896e0c4c96d7d4",
+  "financialWrites": 0,
+  "consoleErrors": [],
+  "httpFailures": [],
+  "expectedCspBlocks": 5,
+  "login": true,
+  "unauthenticatedReportsRejected": true,
+  "stockQuantitiesMatch": true,
+  "stockCostsUnavailableExplicit": true,
+  "stockExports": true,
+  "zeroStockFilter": true,
+  "outstandingFilteredExports": true,
+  "ledgerNavigationAndReturnFilters": true,
+  "mobileNoOverflow": true,
+  "moneyCreationStillDisabled": true,
+  "existingMoneyAccountsReconcile": true
+}

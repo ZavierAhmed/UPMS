@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "backup": "/home/tsn6az96j3v7/upms-private/uat5/backup-20261204094908",
+  "files": {
+    "database.upmsbk": {
+      "bytes": 168834,
+      "sha256": "b102fb9c9a0ce51426dd5915dea8412a2e0e906ebbfba7aaa3645e0a0df8219d"
+    },
+    "release-config-web.tar.gz": {
+      "bytes": 13929692,
+      "sha256": "9fd10a9ec90a0c8aed4e85e5b9233b6a93db9f8888a7814a50554f3744fc56d5"
+    },
+    "before.json": {
+      "bytes": 108471,
+      "sha256": "1a09688b93e8d439cad8334662ebd022f9bf03b9e018a7557740196a8c55aad9"
+    },
+    "definitions-and-grants.json": {
+      "bytes": 108858,
+      "sha256": "81f1f6b2a8bae11f122d42bff75853dead00bfa6d0ba9dcf87711245691f474d"
+    }
+  },
+  "tables": 47,
+  "guards": 133,
+  "databaseBackupAuthenticated": true,
+  "productionModified": false
+}
