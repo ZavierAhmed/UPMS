@@ -5,14 +5,18 @@ use Tests\TestCase;
 final class FinancialReportsTest extends TestCase
 {
  private function fixture():array{return json_decode(file_get_contents(__DIR__.'/../fixtures/uat5-reports.json'),true);}
- public function test_cost_is_explicitly_unavailable_and_not_inferred_from_other_rates():void{
+ public function test_stock_uses_current_catalog_prices_and_keeps_unknown_values_unavailable():void{
   $x=$this->fixture();$r=StockReport::assemble($x['items'],[]);
-  self::assertCount(2,$r['records']);self::assertSame('105',$r['summary']['availableQuantity']);self::assertSame(2,$r['summary']['missingCostItems']);self::assertNull($r['summary']['inventoryCostValue']);self::assertFalse($r['summary']['costComplete']);self::assertNull($r['records'][0]['unitCost']);self::assertSame('250.00',$r['summary']['estimatedSellingValue']);self::assertFalse($r['summary']['sellingComplete']);self::assertSame(1,$r['summary']['unverifiedStockItems']);
+  self::assertCount(2,$r['records']);self::assertSame('105',$r['summary']['availableQuantity']);self::assertSame('250.00',$r['summary']['estimatedSellingValue']);self::assertSame(1,$r['summary']['missingSellingPrices']);self::assertSame(1,$r['summary']['unverifiedStockItems']);self::assertNull($r['records'][1]['sellingRate']);self::assertNull($r['records'][1]['sellingValue']);self::assertArrayNotHasKey('unitCost',$r['records'][0]);
+  $updated=$x['items'];$updated[0]['selling_price']='75.00';$updated[0]['quantity']='5000';$updated[1]['selling_price']='1.01';$r=StockReport::assemble($updated,[]);self::assertSame('375000.00',$r['records'][0]['sellingValue']);self::assertSame('375005.05',$r['summary']['estimatedSellingValue']);self::assertSame(0,$r['summary']['missingSellingPrices']);self::assertSame('2.50',$x['items'][0]['selling_price']);
+  foreach([null,'0.00'] as $price){$item=$x['items'][0];$item['selling_price']=$price;$r=StockReport::assemble([$item],[]);self::assertNull($r['records'][0]['sellingValue']);self::assertSame(1,$r['summary']['missingSellingPrices']);}
  }
- public function test_zero_unverified_search_quality_colour_sort_and_exact_selling_estimate():void{
-  $x=$this->fixture();$r=StockReport::assemble($x['items'],['available'=>'0','sort'=>'quantity-desc']);self::assertCount(4,$r['records']);self::assertSame(['1','2','3','4'],array_column($r['records'],'id'));self::assertNull($r['records'][3]['quantity']);self::assertSame('0.00',$r['records'][2]['costValue']);
-  $r=StockReport::assemble($x['items'],['q'=>'can','quality'=>'B','colour'=>'Black']);self::assertSame(['2'],array_column($r['records'],'id'));
-  $item=$x['items'][0];$item['quantity']='900719925474099';$item['selling_price']='0.01';$r=StockReport::assemble([$item],[]);self::assertSame('9007199254740.99',$r['summary']['estimatedSellingValue']);self::assertNull($r['summary']['inventoryCostValue']);
+ public function test_stock_zero_unverified_filters_sorting_and_exact_totals():void{
+  $x=$this->fixture();$r=StockReport::assemble($x['items'],['available'=>'0','sort'=>'quantity-desc']);self::assertCount(4,$r['records']);self::assertSame(['1','2','3','4'],array_column($r['records'],'id'));self::assertNull($r['records'][3]['quantity']);self::assertNull($r['records'][3]['sellingValue']);self::assertSame('0.00',$r['records'][2]['sellingValue']);
+  $r=StockReport::assemble($x['items'],['q'=>'can','quality'=>'B','colour'=>'Black']);self::assertSame(['2'],array_column($r['records'],'id'));self::assertSame('5',$r['summary']['availableQuantity']);self::assertSame('0.00',$r['summary']['estimatedSellingValue']);
+  $items=$x['items'];$items[1]['selling_price']='75.00';foreach(['value-desc'=>['2','1'],'price-desc'=>['2','1'],'value-asc'=>['1','2'],'price-asc'=>['1','2']] as $sort=>$ids){self::assertSame($ids,array_column(StockReport::assemble($items,['sort'=>$sort])['records'],'id'));}
+  self::assertSame(['1'],array_column(StockReport::assemble($items,['item'=>'1'])['records'],'id'));
+  $item=$x['items'][0];$item['quantity']='900719925474099';$item['selling_price']='0.01';$r=StockReport::assemble([$item],[]);self::assertSame('9007199254740.99',$r['summary']['estimatedSellingValue']);
  }
  public function test_opening_period_advances_returns_receipts_corrections_and_future_cutoff():void{
   $x=$this->fixture();$r=OutstandingBalances::assemble($x['parties'],$x['journal'],$x['filters']);self::assertSame($x['expectedSummary'],$r['summary']);$rows=array_column($r['records'],null,'id');self::assertSame('100.00',$rows['1']['opening']);self::assertSame('55.00',$rows['1']['debit']);self::assertSame('30.00',$rows['1']['credit']);self::assertSame('125.00',$rows['1']['closing']);self::assertSame('Payable',$rows['3']['status']);self::assertSame('Receivable',$rows['4']['status']);
