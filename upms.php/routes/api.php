@@ -61,7 +61,7 @@ Route::prefix('/api/v1/management')->middleware(UpmsBoundary::class)->group(func
     Route::get('/simple-v1/money', \App\Http\Controllers\MoneyAccountsController::class);
     Route::get('/simple-v1/money/accounts/{id}', \App\Http\Controllers\MoneyAccountsController::class);
     Route::post('/simple-v1/money/{operation}', \App\Http\Controllers\MoneyAccountsController::class)->whereIn('operation', ['accounts','openings','transfers','sources','reversals']);
-    foreach (['state', 'items', 'parties', 'documents', 'documents/{id}', 'ledgers/{id}', 'overview', 'movements', 'register', 'reconciliation', 'hafta'] as $path) {
+    foreach (['state', 'items', 'stock-report', 'outstanding', 'parties', 'documents', 'documents/{id}', 'ledgers/{id}', 'overview', 'movements', 'register', 'reconciliation', 'hafta'] as $path) {
         Route::get('/simple-v1/'.$path, SimpleV1Controller::class);
     }
     foreach (['items', 'parties', 'documents', 'documents/{id}/post', 'documents/{id}/cancel'] as $path) {

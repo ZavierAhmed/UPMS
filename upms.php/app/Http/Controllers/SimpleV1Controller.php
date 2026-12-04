@@ -25,7 +25,7 @@ final class SimpleV1Controller
                 throw new ApiError(403, 'V1_OPERATOR_ONLY');
             }
             $path = substr($request->path(), strlen('api/v1/management/simple-v1/'));
-            if (\App\Upms\ChequeSchema::enabled() && (str_starts_with($path,'ledgers/') || in_array($path,['register','overview'],true))) {
+            if (\App\Upms\ChequeSchema::enabled() && (str_starts_with($path,'ledgers/') || in_array($path,['register','overview','outstanding'],true))) {
                 \App\Upms\ChequeSchema::ready($db);
                 if (!\App\Upms\ChequeReconciliation::run((new \App\Upms\Cheques($db))->data())['matched']) { throw new ApiError(409,'CHEQUE_RECONCILIATION_REQUIRED'); }
             }
@@ -35,6 +35,8 @@ final class SimpleV1Controller
             }
             $answer = match (true) {
                 $path === 'state' => $service->state($control, $user),
+                $path === 'stock-report' => \App\Upms\StockReport::assemble($service->items(),$request->query()),
+                $path === 'outstanding' => (new \App\Upms\OutstandingBalances($db))->generate($request->query()),
                 $path === 'items' => ['records' => $service->items()],
                 $path === 'stock-readiness' => (new \App\Upms\StockReadiness($db))->query($request->query()),
                 $path === 'parties' => ['records' => $service->parties($request->query('kind'))],

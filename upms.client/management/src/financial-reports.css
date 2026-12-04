@@ -1,0 +1,14 @@
+@media screen{
+ .management .financial-report-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px;background:#f2f5f9;border-radius:12px;margin:16px 0}
+ .management .financial-report-filters label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:14px;font-weight:600}
+ .management .financial-report-filters input,.management .financial-report-filters select{width:100%;min-width:0;min-height:44px}
+ .management .financial-report-filters .report-check{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+ .management .financial-report-filters .report-check input{width:18px;min-height:18px}
+ .management .report-coverage{padding:14px;border:1px solid #e0c390;border-radius:10px;background:#fff7e8;max-width:none}
+ .management .report-party-link{border:0;background:transparent;padding:0;margin:0;text-decoration:underline;min-height:32px;font:inherit;color:inherit}
+ .management .financial-report .action-toolbar{gap:8px;align-items:center}
+ .management .financial-report .business-table{min-width:1000px}
+}
+@media screen and (max-width:850px){.management .financial-report-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.management .financial-report .business-table{min-width:0}}
+@media screen and (max-width:550px){.management .financial-report-filters{grid-template-columns:minmax(0,1fr)}.management .financial-report .business-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.management .financial-report .report-party-link{display:inline!important;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-decoration:none}.management .financial-report .report-coverage{font-size:11px}}
