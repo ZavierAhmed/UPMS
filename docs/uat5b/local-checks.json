@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "php": {
+    "tests": 15,
+    "assertions": 79,
+    "scope": "MoneyAccountCreationTest, SharedMoneyAccountCreationTest, ProductionProfileTest"
+  },
+  "reactTests": 4,
+  "nodeReceiptCompatibilityTests": 2,
+  "financialSecurityGroups": 20,
+  "additionalSecurityAndReportGroups": 7,
+  "migrationRehearsal": {
+    "tables": 47,
+    "guards": 133,
+    "exactRowsMatch": true
+  },
+  "lint": true,
+  "productionBuild": true,
+  "isolatedMariaDb": "10.11.19",
+  "integration": [
+    "receipts",
+    "vendor payments",
+    "transfers",
+    "expenses",
+    "stock purchases",
+    "non-stock purchases",
+    "cheque clearance"
+  ],
+  "rollbackAndTamperChecks": true
+}

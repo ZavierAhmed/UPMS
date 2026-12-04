@@ -26,4 +26,3 @@ try{
  await writeFile(resolve(directory,'session.json'),JSON.stringify({cookies,csrf}));await writeFile(resolve(directory,'ids.json'),JSON.stringify(ids));await writeFile(evidence+'/creation-smoke.json',JSON.stringify({passed:true,account,originalAccountsUnchanged:true,noMovements:true,idempotent:true},null,2));console.log('Controlled creation, readiness and idempotent replay passed');
  }
 }finally{await db.destroy();}
-

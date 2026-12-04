@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "schema": "upms_stage_5",
+  "clientBusinessRowsUnchanged": true,
+  "originalStagingUnchanged": true,
+  "financialReconciliation": true,
+  "guards": 133,
+  "authorizationExpiryUnchanged": true,
+  "publicWebsiteUnchanged": true,
+  "productionModified": false
+}

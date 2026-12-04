@@ -1,5 +1,5 @@
 import {readFile,writeFile} from 'node:fs/promises';import {execFileSync} from 'node:child_process';import{resolve}from'node:path';
-const action=process.argv.find(v=>v.startsWith('--action='))?.slice(9);if(!['prepare','freeze','migrate','switch','verify','rollback','unfreeze'].includes(action))throw Error('EXPLICIT_STAGING_ACTION_REQUIRED');
+const action=process.argv.find(v=>v.startsWith('--action='))?.slice(9);if(!['prepare','freeze','migrate','switch','verify','rollback','unfreeze','backup-target'].includes(action))throw Error('EXPLICIT_STAGING_ACTION_REQUIRED');
 const receipt=JSON.parse(await readFile('tmp/uat5b/package.json','utf8').catch(()=>readFile('docs/uat5b/package.json','utf8'))),target='tsn6az96j3v7@unique-plastic.com',key=process.env.USERPROFILE+'/.ssh/upms_godaddy';
 if(!/^[a-f0-9]{64}$/.test(receipt.sha256))throw Error('PACKAGE_HASH_REQUIRED');
 if(action==='prepare')execFileSync('C:/Windows/System32/OpenSSH/scp.exe',['-i',key,'-o','BatchMode=yes','-o','StrictHostKeyChecking=yes',resolve('tmp/uat5b/release.zip'),target+':/home/tsn6az96j3v7/upms-private/uat5b/release.zip'],{windowsHide:true,stdio:'inherit',timeout:60000});

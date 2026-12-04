@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "schema": "upms_stage_5",
+  "checks": [
+    "Three account types created with signed audit and zero movement",
+    "Duplicate rejected",
+    "Nonadministrator rejected",
+    "Unverified financial use rejected",
+    "Explicit openings and actual guarded transfer reconcile"
+  ],
+  "actualGuardedTransactions": true,
+  "allSyntheticRowsRolledBack": true,
+  "clientBusinessRecordsUnchanged": true,
+  "productionModified": false
+}

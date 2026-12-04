@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "actualHostedHttps": true,
+  "applicationSource": "f5352a95dbc23aedcda13b5fa72879a28c0a644b",
+  "consoleErrors": [],
+  "httpFailures": [],
+  "expectedCspBlocks": 7,
+  "login": true,
+  "clientRecordsAndReportsMatch": true,
+  "addMoneyAccountAvailable": true,
+  "desktopAndMobileModal": true,
+  "hostedEndpointRejections": {
+    "duplicate": 409,
+    "invalid": 400,
+    "csrf": 403,
+    "unauthenticated": 401
+  },
+  "existingPaymentForms": true,
+  "businessCommandRequests": 4
+}

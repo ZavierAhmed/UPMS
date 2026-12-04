@@ -1,0 +1,60 @@
+{
+  "verifiedUtc": "2026-12-04T12:11:51+00:00",
+  "passed": true,
+  "resourceOnly": true,
+  "verificationOnly": false,
+  "accounts": [
+    {
+      "schema": "upms_stage_5",
+      "account": "upms_i5@localhost",
+      "privileges": [
+        "CREATE",
+        "INSERT",
+        "REFERENCES",
+        "SELECT",
+        "UPDATE"
+      ],
+      "tables": 0,
+      "passed": true
+    },
+    {
+      "schema": "upms_stage_5",
+      "account": "upms_g5@localhost",
+      "privileges": [
+        "SELECT",
+        "TRIGGER"
+      ],
+      "tables": 0,
+      "passed": true
+    },
+    {
+      "schema": "upms_stage_5",
+      "account": "upms_r5@localhost",
+      "privileges": [
+        "DELETE",
+        "INSERT",
+        "SELECT",
+        "UPDATE"
+      ],
+      "tables": 0,
+      "passed": true
+    },
+    {
+      "schema": "upms_stage_5",
+      "account": "upms_b5@localhost",
+      "privileges": [
+        "SELECT"
+      ],
+      "tables": 0,
+      "passed": true
+    }
+  ],
+  "databaseCount": 7,
+  "existingInventoryUnchanged": true,
+  "applicationTablesCreated": 0,
+  "administratorsCreated": 0,
+  "applicationReleaseChanged": false,
+  "initializationPerformed": false,
+  "backupReaderCompatible": false,
+  "financialPostingActivated": false
+}

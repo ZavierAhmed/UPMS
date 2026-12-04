@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "source": "upms_stage_43",
+  "target": "upms_stage_5",
+  "tables": 47,
+  "guards": 133,
+  "businessRowsIdentical": true,
+  "financialReconciliation": true,
+  "readiness": true,
+  "authorizationExpiryUnchanged": true,
+  "sourceUnchanged": true,
+  "productionModified": false
+}

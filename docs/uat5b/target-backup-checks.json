@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "schema": "upms_stage_5",
+  "privateBackup": "/home/tsn6az96j3v7/upms-private/uat5b/target-backup",
+  "authenticatedDecryption": true,
+  "signingKeyAndPrivateConfigurationIncluded": true,
+  "files": {
+    "database.upmsbk": {
+      "bytes": 176044,
+      "sha256": "fcaf63bfff9e0fd459ad705098bc3dfd667a0758f0dcc6d66d9304095d146a65"
+    },
+    "release-config-web.tar.gz": {
+      "bytes": 14483783,
+      "sha256": "648746ee3a44a2816516f591a93a9fe5662799bb0e35ac6b5f2e694aa1cacc8f"
+    }
+  },
+  "productionModified": false
+}
