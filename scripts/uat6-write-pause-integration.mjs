@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {randomUUID,createHash} from 'node:crypto';
+import mysql from 'mysql2/promise';
+import {phpBridge} from './uath1-preview.mjs';
+import {verifyUatEngine} from './php-7-5-engine-guard.mjs';
+await verifyUatEngine();const fixture=JSON.parse(await readFile('tmp/php-runtime/uat6-current.json','utf8')),engine=JSON.parse(await readFile('tmp/php-runtime/php2-engine.json','utf8')),login=JSON.parse(await readFile(fixture.binding.directory+'/owner-login.json','utf8')),original=await readFile(fixture.envPath,'utf8');if(!/^upms_test_php_money_[0-9]+$/.test(fixture.binding.schema))throw Error('SYNTHETIC_FIXTURE_REQUIRED');
+const db=await mysql.createConnection({host:'127.0.0.1',port:3330,database:fixture.binding.schema,user:'php2_test_admin',password:engine.password});let cookies={},csrf='';
+async function call(method,path,body,token=csrf){const r=await phpBridge(fixture.envPath,{method,path:'/api/v1/management'+path,cookies,headers:method==='GET'?{}:{origin:'https://app.unique-plastic.test','x-csrf-token':token,'idempotency-key':randomUUID()},raw:method==='GET'?null:JSON.stringify(body)}),data=JSON.parse(r.raw);Object.assign(cookies,r.cookies);if(data.csrfToken)csrf=data.csrfToken;return{...r,data};}
+async function hashes(){const result={};for(const table of ['v1_stock','v1_documents','v1_lines','v1_stock_journal','v1_party_journal','v1_commands','v1_audit','money_accounts','money_batches','money_movements','money_audit','uat6_documents','uat6_vendor_cheques','uat6_vendor_cheque_events']){const[rows]=await db.query('SELECT * FROM `'+table+'` ORDER BY 1');result[table]=createHash('sha256').update(JSON.stringify(rows)).digest('hex');}return result;}
+try{
+ assert.equal((await call('GET','/session/csrf')).status,200);assert.equal((await call('POST','/session/login',login)).status,200);delete login.password;const before=await hashes();await writeFile(fixture.envPath,original.replace(/^UPMS_UAT6_WRITES_ENABLED=.*\r?\n/gm,'')+'UPMS_UAT6_WRITES_ENABLED=false\n');
+ for(const[path,input]of [['/simple-v1/uat6/documents',{kind:'BILL'}],['/simple-v1/uat6/vendor-cheques',{}],['/simple-v1/documents',{kind:'STOCK_SCRAP',date:'2026-01-15',reason:'Paused write rejection',lines:[{itemId:'1',quantity:'1',rate:'0'}]}]]){const r=await call('POST',path,input);assert.equal(r.status,503,path+' '+JSON.stringify(r.data));assert.equal(r.data.error.code,'UAT6_WRITES_PAUSED');}
+ for(const path of ['/simple-v1/uat6/documents?kind=BILL','/simple-v1/uat6/vendor-cheques'])assert.equal((await call('GET',path)).status,200);assert.equal((await call('GET','/simple-v1/reconciliation')).data.matched,true);assert.equal((await call('POST','/simple-v1/uat6/documents',{kind:'BILL'},'invalid')).status,403);assert.deepEqual(await hashes(),before);
+ const result={passed:true,newUat6EntriesPaused:true,savedHistoryReadable:true,financialAndArchiveHashesUnchanged:true,reconciliationMatched:true,csrfStillEnforced:true,productionContacted:false};await writeFile('tmp/uat6/evidence/write-pause.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));
+}finally{await writeFile(fixture.envPath,original);await db.end();}

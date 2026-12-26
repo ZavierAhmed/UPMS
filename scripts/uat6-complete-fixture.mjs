@@ -1,0 +1,10 @@
+import {readFile,writeFile,appendFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import mysql from 'mysql2/promise';
+import {extrasHelper} from './uat2a-workspace.mjs';
+import {verifyUatEngine} from './php-7-5-engine-guard.mjs';
+await verifyUatEngine();const dir=resolve(process.argv[2]||'');if(!dir.startsWith(resolve('tmp/php-runtime/uat5b-')))throw Error('FIXTURE_SCOPE_REJECTED');
+const bindingPath=dir+'/binding.json',binding=JSON.parse(await readFile(bindingPath,'utf8')),engine=JSON.parse(await readFile('tmp/php-runtime/php2-engine.json','utf8'));
+const db=await mysql.createConnection({host:'127.0.0.1',port:3330,database:binding.schema,user:'php2_test_admin',password:engine.password});
+const [tables]=await db.query("SHOW TABLES LIKE 'cheque_extra_receipts'");await db.end();if(tables.length&&!process.argv.includes('--verify-installed'))throw Error('PARTIAL_EXTRA_SCHEMA_REVIEW_REQUIRED');
+const f={binding,bindingPath,envPath:dir+'/test.env'};if(!tables.length)await extrasHelper(f,'install');const proof=await extrasHelper(f,'verify');await writeFile(dir+'/cheque-guards.json',JSON.stringify(proof));await appendFile(f.envPath,'UPMS_CHEQUE_EXTRAS_ENABLED=true\n');await writeFile('tmp/php-runtime/uat5b-current.json',JSON.stringify(f));console.log('Isolated guarded fixture completed; no existing source or owner database changed.');

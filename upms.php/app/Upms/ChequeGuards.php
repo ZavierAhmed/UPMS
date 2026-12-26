@@ -40,6 +40,6 @@ final class ChequeGuards
     public static function hash(string $runtime): string { return hash('sha256',json_encode(self::plan($runtime),JSON_THROW_ON_ERROR)); }
     public static function verify(PDO $pdo,string $runtime,?string $definer=null): array
     {
-        return [...MoneyGuards::verify($pdo,$runtime,$definer,[...ExpenseGuards::plan($runtime),...EmployeeHaftaGuards::plan($runtime),...LaborExtensionGuards::plan($runtime),...self::plan($runtime)]),'expenseHash'=>ExpenseGuards::hash($runtime),'laborHash'=>EmployeeHaftaGuards::hash($runtime),'extensionHash'=>LaborExtensionGuards::hash($runtime),'chequeHash'=>self::hash($runtime),'chequeGuards'=>count(self::plan($runtime))];
+        return [...MoneyGuards::verify($pdo,$runtime,$definer,[...ExpenseGuards::plan($runtime),...EmployeeHaftaGuards::plan($runtime),...LaborExtensionGuards::plan($runtime),...self::plan($runtime),...(Uat6Schema::enabled()?Uat6Schema::guards($runtime):[])]),'expenseHash'=>ExpenseGuards::hash($runtime),'laborHash'=>EmployeeHaftaGuards::hash($runtime),'extensionHash'=>LaborExtensionGuards::hash($runtime),'chequeHash'=>self::hash($runtime),'chequeGuards'=>count(self::plan($runtime))];
     }
 }

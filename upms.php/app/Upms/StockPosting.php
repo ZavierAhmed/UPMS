@@ -56,7 +56,7 @@ final class StockPosting
             Exact::money($total);
             $id = (string) $item['id'];
             $itemLabels[$id] = ['code' => $item['code'], 'description' => $item['description']];
-            $delta = $kind === 'CHALLAN' ? $quantity->negated() : $quantity;
+            $delta = in_array($kind,['CHALLAN','STOCK_SCRAP'],true) ? $quantity->negated() : $quantity;
             $changes[$id] = ($changes[$id] ?? BigInteger::zero())->plus($delta);
             $lines[] = ['document_id' => $document['id'], 'line_no' => $index + 1, 'item_id' => $item['id'], 'snapshot' => BusinessCommand::json(['description' => $item['description'], 'quality' => $item['quality'], 'colour' => $item['colour'], 'packing' => $item['packing'], 'code' => $item['code']]), 'quantity' => (string) $quantity, 'rate' => Exact::money($rate), 'amount' => Exact::money($amount)];
         }
@@ -100,6 +100,7 @@ final class StockPosting
                 V1Input::field('lines.'.$index.'.quantity', 'Only '.$stock['quantity'].' bottles are available.', 'INSUFFICIENT_STOCK', ['itemId' => (string) $itemId, 'available' => $stock['quantity']]);
             }
             Exact::integer((string) $next, zero: true);
+            HistoricalStock::check($this->db->rows('SELECT j.id,j.delta,d.date FROM v1_stock_journal j JOIN v1_documents d ON d.id=j.document_id WHERE j.item_id=? AND d.status=\'POSTED\'',[(string)$itemId]),$payload['date'],(string)$changes[$itemId]);
             $this->records->update('v1_stock', ['quantity' => (string) $next], ['item_id' => (string) $itemId]);
             $this->records->insert('v1_stock_journal', ['document_id' => $document['id'], 'item_id' => (string) $itemId, 'delta' => (string) $changes[$itemId]]);
         }

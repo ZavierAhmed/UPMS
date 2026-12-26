@@ -35,26 +35,27 @@ final class BusinessCommand
         return self::json(is_float($value) ? (int) $value : $value);
     }
 
-    public function operator(?array $session): array
+    public function operator(?array $session,?array $moduleRoles=null): array
     {
         $user = $this->identity->authorize($session, 'portal.access');
         $control = $this->db->one('SELECT * FROM v1_control WHERE id=1');
         if ($user['passwordChangeRequired'] ?? false) {
             throw new ApiError(403, 'PASSWORD_CHANGE_REQUIRED');
         }
-        if (!in_array('administrator', $user['roles'], true) || !OperatorPolicy::permits($user, $control ?? [], config('upms.designated_operators'), (string) config('upms.database'))) {
+        $administrator=in_array('administrator',$user['roles'],true);
+        if (($administrator&&!OperatorPolicy::permits($user,$control??[],config('upms.designated_operators'),(string)config('upms.database')))||(!$administrator&&!Uat6Access::permits($user,$moduleRoles))) {
             throw new ApiError(403, 'V1_OPERATOR_ONLY');
         }
         return [$user, $control];
     }
 
-    public function run(?array $session, mixed $key, string $operation, mixed $input, callable $work, ?callable $scope = null, ?callable $validate = null): array
+    public function run(?array $session, mixed $key, string $operation, mixed $input, callable $work, ?callable $scope = null, ?callable $validate = null,?array $moduleRoles=null): array
     {
         if (!is_string($key) || !preg_match('/^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/D', $key)) {
             throw new ApiError(400, 'IDEMPOTENCY_KEY_REQUIRED');
         }
-        return $this->db->transaction(function () use ($session, $key, $operation, $input, $work, $scope, $validate): array {
-            [$user, $control] = $this->operator($session);
+        return $this->db->transaction(function () use ($session, $key, $operation, $input, $work, $scope, $validate,$moduleRoles): array {
+            [$user, $control] = $this->operator($session,$moduleRoles);
             if ($scope !== null) {
                 $scope();
             }

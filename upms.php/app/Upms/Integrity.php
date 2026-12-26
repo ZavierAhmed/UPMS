@@ -19,7 +19,7 @@ final class Integrity
         return is_string($v) && preg_match('/^(?!0000)(\d{4})-(\d{2})-(\d{2})$/D', $v, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
     }
 
-    public static function inspect(array $docs, array $commands, array $users, array $items, array $parties, array $audit = [], array $moneyBatches = [], array $expenseAudit = [], array $laborData = []): array
+    public static function inspect(array $docs, array $commands, array $users, array $items, array $parties, array $audit = [], array $moneyBatches = [], array $expenseAudit = [], array $laborData = [],array $uat6Data=[]): array
     {
         $findings = $invalid = $receipts = $keys = [];
         $add = function ($code, $entity, $id, $field, $message, $severity = 'error') use (&$findings, &$invalid): void {
@@ -132,6 +132,13 @@ final class Integrity
             }
             try {
                 $r = json_decode($c['result'], false, 512, JSON_THROW_ON_ERROR);
+                if($r instanceof \stdClass&&property_exists($r,'documentArchiveVersion')){
+                    if(!Uat6Receipts::document($r,(string)$c['actor_id'],$uat6Data['uat6_documents']??[]))$add('COMMAND_ARCHIVE_INVALID','command',$key,'result','Document archive receipt must match its immutable snapshot, actor and reference.');continue;
+                }
+                if($r instanceof \stdClass&&property_exists($r,'vendorChequeVersion')){
+                    if(!Uat6Receipts::cheque($r,(string)$c['actor_id'],$uat6Data['uat6_vendor_cheque_events']??[]))$add('COMMAND_VENDOR_CHEQUE_INVALID','command',$key,'result','Vendor cheque receipt must match its immutable event, actor and linked settlements.');
+                    else{if($r->vendorDocumentId!==null)$receipts[$r->vendorDocumentId]=true;if($r->clientDocumentId!==null)$receipts[$r->clientDocumentId]=true;}continue;
+                }
                 if ($r instanceof \stdClass && property_exists($r,'openingVerified')) {
                     if (!MoneyAccountCreation::validReceipt($r,$c,$audit)) { $add('COMMAND_ACCOUNT_CREATION_INVALID','command',$key,'result','Account creation receipt must match immutable creator and request evidence.'); }
                     continue;

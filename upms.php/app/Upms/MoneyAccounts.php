@@ -66,7 +66,8 @@ final class MoneyAccounts
         $linked = MoneyDocuments::reconcile($this->db->rows('SELECT * FROM v1_documents ORDER BY id'), $b, $a, $this->db->rows("SELECT * FROM v1_audit WHERE action='document.posted'"));
         $cheques=['matched'=>true,'findings'=>[]];
         if($chequeChecks && ChequeSchema::enabled()) { ChequeSchema::ready($this->db);$cheques=ChequeReconciliation::run((new Cheques($this->db))->data()); }
-        return [...$r, 'matched' => $r['matched'] && $linked['matched'] && $cheques['matched'], 'findings' => [...$r['findings'], ...$linked['findings'],...$cheques['findings']], 'documentIntegration' => $linked,...($chequeChecks&&ChequeSchema::enabled()?['chequeIntegration'=>$cheques]:[])];
+        $vendorCheques=$chequeChecks&&Uat6Schema::enabled()?(new Uat6VendorCheques($this->db))->reconcile():['matched'=>true,'findings'=>[]];
+        return [...$r, 'matched' => $r['matched'] && $linked['matched'] && $cheques['matched']&&$vendorCheques['matched'], 'findings' => [...$r['findings'], ...$linked['findings'],...$cheques['findings'],...array_map(fn($code)=>['code'=>$code],$vendorCheques['findings'])], 'documentIntegration' => $linked,...($chequeChecks&&ChequeSchema::enabled()?['chequeIntegration'=>$cheques]:[])];
     }
     public static function reconcile(array $accounts, array $batches, array $movements, array $audits): array
     {
@@ -77,6 +78,7 @@ final class MoneyAccounts
         $balances = [];
         $open = [];
         $last = [];
+        $effective = [];
         $findings = [];
         foreach ($accounts as $r) {
             $a[(string)$r['id']] = $r;
@@ -131,7 +133,7 @@ final class MoneyAccounts
                     continue;
                 }
                 $before[$account] = isset($open[$account]) ? Exact::money($balances[$account]) : null;
-                if (isset($last[$account]) && $b['date'] < $last[$account]) {
+                if (!Uat6Schema::enabled()&&isset($last[$account]) && $b['date'] < $last[$account]) {
                     $findings[] = ['code' => 'BACKDATED_MOVEMENT','id' => $id];
                 }
                 $last[$account] = $b['date'];
@@ -143,6 +145,8 @@ final class MoneyAccounts
                 } elseif (!isset($open[$account])) {
                     $findings[] = ['code' => 'OPENING_REQUIRED','id' => $id];
                 }
+                if(Uat6Schema::enabled()&&isset($open[$account])&&$b['date']<$open[$account])$findings[]=['code'=>'DATE_PRECEDES_MONEY_OPENING','id'=>$id];
+                $effective[$account][]=['id'=>$id,'date'=>$b['date'],'delta'=>$actual[$account]??'0.00'];
                 if ($a[$account]['type'] === 'CHEQUE_CUSTODY' && $b['kind'] !== 'OPENING') {
                     $findings[] = ['code' => 'NONSPENDABLE_CUSTODY_EFFECT','id' => $id];
                 }
@@ -159,6 +163,7 @@ final class MoneyAccounts
                 $findings[] = ['code' => 'AUDIT_EVIDENCE_MISMATCH','id' => $id];
             }
         }
+        if(Uat6Schema::enabled())foreach($effective as$account=>$events){try{HistoricalMoney::check($events);}catch(ApiError){$findings[]=['code'=>'MONEY_HISTORICAL_NEGATIVE','accountId'=>(string)$account];}}
         return ['matched' => !$findings,'findings' => $findings,'balances' => array_map(fn ($n) => Exact::money($n), $balances),'openings' => $open,'batches' => count($batches),'movements' => count($movements),'sourceCoverage' => 'Money batches plus canonical p32b1 document claims; historical V1 payments and expenses are not backfilled.','authenticity' => 'Shape and arithmetic consistency, not proof of physical funds or protection against fabricated SQL inserts.'];
     }
     public function overview(): array
@@ -252,6 +257,7 @@ final class MoneyAccounts
             'opening' => ['accountId','amount','reference'],'transfer' => ['fromAccountId','toAccountId','amount','reference'],'source' => ['accountId','direction','amount','reference'],'reversal' => ['batchId'],default => throw new ApiError(404, 'NOT_FOUND')
         };
         $p = self::input($input, $fields);
+        if(in_array($operation,['source','transfer'],true)&&Uat6Schema::enabled()&&$this->db->one('SELECT id FROM uat6_vendor_cheques WHERE reference=?',[$p['reference']]))self::fail('MONEY_RESERVED_SOURCE','Vendor cheque money effects require the original confirmed-clearance lifecycle.');
         if (in_array($operation,['source','transfer'],true) && ChequeSchema::enabled() && (str_starts_with(strtolower($p['reference']),'upms-cheque:') || $this->db->one('SELECT id FROM cheque_instruments WHERE reference=?',[$p['reference']]))) {
             self::fail('MONEY_RESERVED_SOURCE','Cheque instruments can produce money only through evidenced bank clearance.');
         }
@@ -354,8 +360,13 @@ final class MoneyAccounts
                 self::fail('MONEY_NOT_SPENDABLE_OR_UNVERIFIED', 'Verify the cash/bank opening first. Cheque custody cannot fund or receive ordinary movements.');
             }
             $latest = $this->db->one('SELECT MAX(b.date) AS date FROM money_batches b JOIN money_movements m ON m.batch_id=b.id WHERE m.account_id=?', [$id]);
-            if (($latest['date'] ?? null) !== null && $p['date'] < $latest['date']) {
+            if (!Uat6Schema::enabled()&&($latest['date'] ?? null) !== null && $p['date'] < $latest['date']) {
                 self::fail('MONEY_BACKDATE_NOT_ALLOWED', 'This account has later posted movements. Choose a date on or after its latest movement.');
+            }
+            if(Uat6Schema::enabled()){
+                if($kind!=='OPENING'&&$p['date']<$r['openings'][$id])self::fail('DATE_PRECEDES_MONEY_OPENING','The effective date precedes the verified money-account opening.');
+                $delta=$from!==null&&(string)$from===$id?'-'.$amount:$amount;
+                HistoricalMoney::check($this->db->rows('SELECT m.id,m.delta,b.date FROM money_movements m JOIN money_batches b ON b.id=m.batch_id WHERE m.account_id=?',[$id]),$p['date'],$delta);
             }
             if ($from !== null && (string)$from === $id && self::balanceCents($r['balances'][$id])->compareTo(Exact::cents($amount, zero:true)) < 0) {
                 self::fail('MONEY_INSUFFICIENT_FUNDS', 'The source account has insufficient verified funds. No administrator deficit override is available.');
@@ -371,7 +382,7 @@ final class MoneyAccounts
         }
         ksort($before, SORT_NATURAL);
         ksort($after, SORT_NATURAL);
-        $e = ['batchHash' => self::batchHash($batch),'approvedBy' => $user['id'],'approval' => 'Designated administrator self-approval with justification','before' => $before,'after' => $after];
+        $e = ['batchHash' => self::batchHash($batch),'approvedBy' => $user['id'],'approval' => in_array('administrator',$user['roles'],true)?'Designated administrator self-approval with justification':'Module-authorized operator with validated effective date','before' => $before,'after' => $after];
         $this->db->execute('INSERT INTO money_audit(batch_id,actor_id,action,reason,evidence,created_at) VALUES(?,?,?,?,?,?)', [$id,$user['id'],'money.posted.'.$kind,$p['reason'],BusinessCommand::json((object)$e),$now]);
         if (!($sourceType === 'DOCUMENT' ? self::reconcile(...$this->data()) : $this->reconciliation())['matched']) {
             self::fail('MONEY_POSTING_RECONCILIATION_FAILED', 'Posting did not reconcile and was rolled back.');

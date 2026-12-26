@@ -8,7 +8,7 @@ use Brick\Math\BigInteger;
 
 final class Documents
 {
-    public const KINDS = ['STOCK_OPENING', 'CLIENT_OPENING', 'VENDOR_OPENING', 'PRODUCTION', 'PURCHASE', 'CHALLAN', 'CHALLAN_RETURN', 'CLIENT_PAYMENT', 'VENDOR_PAYMENT', 'PAYMENT_REVERSAL', 'STOCK_CORRECTION', 'OPENING_CORRECTION', 'EXPENSE'];
+    public const KINDS = ['CLIENT_CHEQUE_RETURN','VENDOR_CHEQUE_RETURN','STOCK_SCRAP','STOCK_OPENING', 'CLIENT_OPENING', 'VENDOR_OPENING', 'PRODUCTION', 'PURCHASE', 'CHALLAN', 'CHALLAN_RETURN', 'CLIENT_PAYMENT', 'VENDOR_PAYMENT', 'PAYMENT_REVERSAL', 'STOCK_CORRECTION', 'OPENING_CORRECTION', 'EXPENSE'];
 
     public function __construct(private readonly Database $db, private readonly BusinessRecords $records, private readonly BusinessCommand $commands)
     {
@@ -16,6 +16,8 @@ final class Documents
 
     public static function supported(mixed $kind): void
     {
+        if (in_array($kind,['STOCK_SCRAP','CLIENT_CHEQUE_RETURN','VENDOR_CHEQUE_RETURN'],true)&&!Uat6Schema::enabled()) {throw new ApiError(503,'UAT6_DISABLED');}
+        if(in_array($kind,['STOCK_SCRAP','CLIENT_CHEQUE_RETURN','VENDOR_CHEQUE_RETURN'],true))Uat6Schema::requireWrites();
         if (! in_array($kind, self::KINDS, true)) {
             throw new ApiError(501, 'PHP_WRITE_MODULE_PENDING_REVIEW');
         }
@@ -52,7 +54,7 @@ final class Documents
         }
     }
 
-    public function draft(array $user, array $control, object $input, ?string $id, ?array $cheque = null): array
+    public function draft(array $user, array $control, object $input, ?string $id, ?array $cheque = null,?array $vendorCheque=null): array
     {
         // Version is intentionally outside documentInput, just as in Express.
         $version = $input->version ?? null;
@@ -61,7 +63,10 @@ final class Documents
         }
         $raw = clone $input;
         unset($raw->version);
-        $p = V1Input::document($raw, (bool) config('upms.money_accounts_enabled', false), (bool) config('upms.expense_masters_enabled', false), (bool) config('upms.employee_hafta_enabled', false), $cheque !== null);
+        $p = V1Input::document($raw, (bool) config('upms.money_accounts_enabled', false), (bool) config('upms.expense_masters_enabled', false), (bool) config('upms.employee_hafta_enabled', false), $cheque !== null,$vendorCheque!==null);
+        if(in_array($p['kind'],['CLIENT_CHEQUE_RETURN','VENDOR_CHEQUE_RETURN'],true)&&$vendorCheque===null)throw new ApiError(403,'VENDOR_CHEQUE_LIFECYCLE_REQUIRED');
+        if($vendorCheque!==null){$p['vendorChequeVersion']=Uat6Schema::VERSION;$p['vendorChequeSource']=$vendorCheque;(new Uat6VendorCheques($this->db))->validatePayment($p);}
+        if($p['kind']==='STOCK_SCRAP'&&($p['partyId']!==null||Exact::cents($p['amount'],zero:true)->compareTo(0)!==0||isset($p['method'])||isset($p['moneyAccountId'])||($p['nonStock']??false)))throw new ApiError(400,'SCRAP_INVENTORY_ONLY');
         if ($cheque !== null) { $p['chequeRecognitionVersion']=ChequeSchema::VERSION; $p['chequeSource']=$cheque; (new Cheques($this->db))->validatePayment($p); }
         self::supported($p['kind']);
         $p = NonStockPurchase::prepare($p);
@@ -154,7 +159,7 @@ final class Documents
         };
     }
 
-    public function post(array $user, array $control, object $input, string $id, bool $chequeClearance = false): array
+    public function post(array $user, array $control, object $input, string $id, bool $chequeClearance = false,bool $vendorCheque=false): array
     {
         $hasInitial = property_exists($input, 'initialStockOpenings');
         $initialInput = $input->initialStockOpenings ?? null;
@@ -180,6 +185,7 @@ final class Documents
             throw new ApiError(409, 'IMMUTABLE_DOCUMENT');
         }
         $p = SimpleV1::payload($d);
+        if(isset($p['vendorChequeSource'])){if(!$vendorCheque)throw new ApiError(403,'VENDOR_CHEQUE_LIFECYCLE_REQUIRED');(new Uat6VendorCheques($this->db))->validatePayment($p);}
         if (NonStockPurchase::is($p) && BusinessCommand::json(NonStockPurchase::prepare($p)) !== BusinessCommand::json($p)) { throw new ApiError(409, 'NON_STOCK_REVIEW_REQUIRED'); }
         if ($hasInitial && $p['kind'] !== 'PRODUCTION') { throw new ApiError(400,'FIRST_PRODUCTION_INPUT_REQUIRED'); }
         ChallanNumbers::beforePost($this->db, $p);
@@ -200,12 +206,13 @@ final class Documents
         $party = null;
         $total = BigInteger::zero();
         $discount = null;
-        if (in_array($p['kind'], ['PURCHASE', 'CHALLAN', 'CLIENT_OPENING', 'VENDOR_OPENING', 'CLIENT_PAYMENT', 'VENDOR_PAYMENT', 'OPENING_CORRECTION'], true)) {
-            $party = $this->db->one('SELECT * FROM v1_parties WHERE id=? AND active=1', [$p['partyId']]);
+        if (in_array($p['kind'], ['CLIENT_CHEQUE_RETURN','VENDOR_CHEQUE_RETURN','PURCHASE', 'CHALLAN', 'CLIENT_OPENING', 'VENDOR_OPENING', 'CLIENT_PAYMENT', 'VENDOR_PAYMENT', 'OPENING_CORRECTION'], true)) {
+            $retainedReturn=$vendorCheque&&in_array($p['kind'],['CLIENT_CHEQUE_RETURN','VENDOR_CHEQUE_RETURN'],true);
+            $party = $this->db->one('SELECT * FROM v1_parties WHERE id=?'.($retainedReturn?'':' AND active=1'), [$p['partyId']]);
             if (! $party) {
                 V1Input::field('partyId', 'Please select an active client or vendor.', 'ACTIVE_PARTY_REQUIRED');
             }
-            if ($party['kind'] !== (in_array($p['kind'], ['CHALLAN', 'CLIENT_OPENING', 'CLIENT_PAYMENT'], true) ? 'CLIENT' : ($p['kind'] === 'OPENING_CORRECTION' ? $party['kind'] : 'VENDOR'))) {
+            if ($party['kind'] !== (in_array($p['kind'], ['CLIENT_CHEQUE_RETURN','CHALLAN', 'CLIENT_OPENING', 'CLIENT_PAYMENT'], true) ? 'CLIENT' : ($p['kind'] === 'OPENING_CORRECTION' ? $party['kind'] : 'VENDOR'))) {
                 throw new ApiError(400, 'PARTY_KIND_MISMATCH');
             }
             if (isset($p['partySnapshot']) && $party['version'] !== $p['partySnapshot']['version']) {
@@ -227,7 +234,7 @@ final class Documents
         }
         if (NonStockPurchase::is($p)) {
             $total = Exact::cents(NonStockPurchase::total($p));
-        } elseif (in_array($p['kind'], ['STOCK_OPENING', 'PRODUCTION', 'PURCHASE', 'CHALLAN', 'STOCK_CORRECTION'], true)) {
+        } elseif (in_array($p['kind'], ['STOCK_SCRAP','STOCK_OPENING', 'PRODUCTION', 'PURCHASE', 'CHALLAN', 'STOCK_CORRECTION'], true)) {
             $total = (new StockPosting($this->db, $this->records))->apply($d, $p, $control);
         } elseif ($p['lines']) {
             throw new ApiError(400, 'UNEXPECTED_BOTTLE_LINES');
@@ -276,6 +283,9 @@ final class Documents
                 }
                 $this->journal($d, $party, $p['kind'] === 'VENDOR_PAYMENT' ? Exact::money($total) : '0.00', $p['kind'] === 'CLIENT_PAYMENT' ? Exact::money($total) : '0.00', ($p['kind'] === 'CLIENT_PAYMENT' ? 'Amount received · ' : 'Amount paid · ').$p['method']);
             }
+        } elseif (in_array($p['kind'],['CLIENT_CHEQUE_RETURN','VENDOR_CHEQUE_RETURN'],true)) {
+            if(!$vendorCheque)throw new ApiError(403,'VENDOR_CHEQUE_LIFECYCLE_REQUIRED');$total=Exact::cents($p['amount']);
+            $this->journal($d,$party,$p['kind']==='CLIENT_CHEQUE_RETURN'?Exact::money($total):'0.00',$p['kind']==='VENDOR_CHEQUE_RETURN'?Exact::money($total):'0.00','Confirmed cheque return; original settlement retained');
         } elseif ($p['kind'] === 'EXPENSE') {
             if ($p['category'] === '' || $p['description'] === '' || $p['payee'] === '' || $p['reference'] === '' || ($p['paymentStatus'] ?? null) !== 'PAID' || ! in_array($p['method'] ?? null, ['CASH', 'BANK_TRANSFER'], true) || $p['partyId'] !== null) {
                 throw new ApiError(400, 'PAID_EXPENSE_DETAILS_REQUIRED');
@@ -287,6 +297,7 @@ final class Documents
             if (! $source || ! in_array($source['kind'], ['CLIENT_PAYMENT', 'VENDOR_PAYMENT'], true) || $p['date'] < $source['date']) {
                 throw new ApiError(400, 'INVALID_PAYMENT_REVERSAL');
             }
+            if(isset(SimpleV1::payload($source)['vendorChequeVersion']))throw new ApiError(403,'VENDOR_CHEQUE_LIFECYCLE_REQUIRED');
             if ($source['kind'] === 'CLIENT_PAYMENT' && (SimpleV1::payload($source)['method'] ?? null) !== 'CHEQUE_RECEIVED') {
                 throw new ApiError(400, 'ONLY_CHEQUE_DISHONOUR_SUPPORTED');
             }

@@ -158,6 +158,7 @@ final class Cheques
         $a=self::fields($input,['date','reference','reason','evidence'],[...($type==='DEPOSITED'?['bankId']:($type==='CLEARED'?['approved','selfApprovalReason']:[])),...(ChequeExtras::enabled()&&in_array($type,['DEPOSITED','CLEARED'],true)?['attachments']:[])]);
         $a['files']=ChequeExtras::enabled()?ChequeExtras::files($a['attachments']??[]):[];
         $a['date']=self::date($a['date'],'date');$a['reference']=self::text($a['reference'],'reference');$a['reason']=self::text($a['reason'],'reason',10,500);$a['evidence']=self::text($a['evidence'],'evidence',10,1000);$a['selfApprovalReason']=isset($a['selfApprovalReason'])?self::text($a['selfApprovalReason'],'selfApprovalReason',0,500):'';
+        if(Uat6Schema::enabled()&&$this->db->one('SELECT id FROM uat6_vendor_cheques WHERE client_cheque_id=?',[$id]))throw new ApiError(409,'CHEQUE_FORWARDED_LIFECYCLE_REQUIRED');
         $c=$this->instrument($id);$last=$this->latest($id);$allowed=['DEPOSITED'=>['RECEIVED'],'CLEARED'=>['DEPOSITED'],'DISHONOURED'=>['DEPOSITED'],'RETURNED'=>['RECEIVED','DEPOSITED','DISHONOURED'],'CANCELLED'=>['RECEIVED']];
         if(!$last||!in_array($last['type'],$allowed[$type],true)) { throw new ApiError(409,'CHEQUE_INVALID_TRANSITION'); }
         if($a['date']<$last['date']||$a['date']<$c['received_date']) { throw new ApiError(409,'CHEQUE_BACKDATED_EVENT'); }

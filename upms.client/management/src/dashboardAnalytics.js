@@ -8,8 +8,10 @@ export function dashboardAnalytics(data,days=30,today=pakistanToday()){
  const end=new Date(today+'T00:00:00Z'),dates=Array.from({length:days},(_,i)=>new Date(+end-(days-1-i)*86400000).toISOString().slice(0,10));
  const daily=dates.map(date=>({date,sales:0n,returns:0n,net:0n})),byDate=new Map(daily.map(d=>[d.date,d])),byId=new Map(data.docs.map(d=>[String(d.id),d]));
  const counts={},totals={sales:0n,returns:0n,clientReceipts:0n,vendorPayments:0n,expenses:0n},statuses={POSTED:0,DRAFT:0,CANCELLED:0};let unknownReversals=0;
- for(const d of data.docs){if(d.date<dates[0]||d.date>today)continue;if(d.status in statuses)statuses[d.status]++;if(d.status!=='POSTED')continue;counts[d.kind]=(counts[d.kind]||0)+1;const n=moneyCents(d.total),day=byDate.get(d.date);
+ for(const d of data.docs){if(d.status==='POSTED')moneyCents(d.total);if(d.date<dates[0]||d.date>today)continue;if(d.status in statuses)statuses[d.status]++;if(d.status!=='POSTED')continue;counts[d.kind]=(counts[d.kind]||0)+1;const n=moneyCents(d.total),day=byDate.get(d.date);
   if(d.kind==='CHALLAN'){totals.sales+=n;day.sales+=n;}if(d.kind==='CHALLAN_RETURN'){totals.returns+=n;day.returns+=n;}if(d.kind==='CLIENT_PAYMENT')totals.clientReceipts+=n;if(d.kind==='VENDOR_PAYMENT'||(d.kind==='PURCHASE'&&d.payload?.paidImmediately===true))totals.vendorPayments+=n;if(d.kind==='EXPENSE')totals.expenses+=n;
+  if(d.kind==='CLIENT_CHEQUE_RETURN')totals.clientReceipts-=n;
+  if(d.kind==='VENDOR_CHEQUE_RETURN')totals.vendorPayments-=n;
   if(d.kind==='PAYMENT_REVERSAL'){const source=byId.get(String(d.payload?.correctsId));if(source?.kind==='CLIENT_PAYMENT')totals.clientReceipts-=n;else if(source?.kind==='VENDOR_PAYMENT')totals.vendorPayments-=n;else unknownReversals++;}
  }
  for(const d of daily)d.net=d.sales-d.returns;

@@ -9,9 +9,12 @@ use Brick\Math\BigInteger as IntMath;
 final class SimpleV1
 {
     public const EVENTS = [
+        'CLIENT_CHEQUE_RETURN' => ['Client cheque return','Reversal of confirmed forwarded settlement'],
+        'VENDOR_CHEQUE_RETURN' => ['Vendor cheque return','Reversal of confirmed vendor settlement'],
         'FINANCIAL_REFUND' => ['Full financial refund','Evidenced full return via original account'],
         'CHALLAN_RETURN' => ['DELIVERY CHALLAN RETURN', 'Client credit / stock returned'],
         'STOCK_OPENING' => ['Stock opening', 'Opening balance'],
+        'STOCK_SCRAP' => ['Stock scrapping', 'Inventory-only scrapping'],
         'PRODUCTION' => ['Production stock in', 'Inventory-only movement'],
         'PURCHASE' => ['Bottle purchase', 'Financial obligation'],
         'CHALLAN' => ['Delivery challan sale', 'Sales revenue / receivable'],
@@ -57,15 +60,22 @@ final class SimpleV1
         if (config('upms.employee_hafta_enabled', false)) {
             EmployeeHaftaSchema::ready($this->db);
         }
-        return [...(ChequeSchema::enabled() ? ['chequeManagementEnabled' => true] : []),...(LaborExtensionSchema::enabled() ? ['laborClassificationEnabled' => true] : []),...(config('upms.employee_hafta_enabled', false) ? ['employeeHaftaEnabled' => true] : []),...(config('upms.financial_refunds_enabled', false) ? ['financialRefundsEnabled' => true] : []),...(config('upms.expense_masters_enabled', false) ? ['expenseMastersEnabled' => true] : []),...(config('upms.money_accounts_enabled', false) ? ['moneyAccountsEnabled' => true] : []), 'mode' => 'SIMPLE_V1', 'deploymentPurpose' => 'legacy-synthetic', 'interfaceVersion' => $control['entry_version'] === 2 ? 'simple-v1.2' : 'simple-v1.1',
+        return [...(Uat6Schema::enabled()?['uat6Enabled'=>true]:[]),...(ChequeSchema::enabled() ? ['chequeManagementEnabled' => true] : []),...(LaborExtensionSchema::enabled() ? ['laborClassificationEnabled' => true] : []),...(config('upms.employee_hafta_enabled', false) ? ['employeeHaftaEnabled' => true] : []),...(config('upms.financial_refunds_enabled', false) ? ['financialRefundsEnabled' => true] : []),...(config('upms.expense_masters_enabled', false) ? ['expenseMastersEnabled' => true] : []),...(config('upms.money_accounts_enabled', false) ? ['moneyAccountsEnabled' => true] : []), 'mode' => 'SIMPLE_V1', 'deploymentPurpose' => 'legacy-synthetic', 'interfaceVersion' => $control['entry_version'] === 2 ? 'simple-v1.2' : 'simple-v1.1',
             'operator' => $user['displayName'], 'company' => 'Unique Plastic Industry', 'currency' => 'PKR', 'unit' => 'bottles', 'state' => $control['state'],
+            'lastIssuedChallan' => $this->lastIssuedChallan(),
             'nextChallan' => $control['next_dc'] <= 10999 ? self::dcNumber($control['next_dc']) : 'Rollover blocked', 'cutoverEvidence' => $control['cutover_evidence'],
-            'paymentPolicy' => config('upms.money_accounts_enabled', false) ? (ChequeSchema::enabled() ? 'Cash/bank entries retain verified atomic money effects. Incoming cheques remain custody until evidenced complete bank clearance; the UAT policy awaits operational approval. No historical backfill.' : 'Cash/bank receipts, payments, paid expenses and immediate purchases require a verified matching money account and post atomically. Cheques are unavailable pending P3.2C. No historical backfill.') : 'Account-level payments. Official CR/VP references are assigned on posting; external cash/bank references are optional. Cheque identification is required. No cash/bank account balance is managed.'];
+            'paymentPolicy' => config('upms.money_accounts_enabled', false) ? (ChequeSchema::enabled() ? 'Cash/bank entries retain verified atomic money effects. Incoming cheques remain custody until evidenced complete bank clearance; the confirmed-clearance policy is retained. No historical backfill.' : 'Cash/bank receipts, payments, paid expenses and immediate purchases require a verified matching money account and post atomically. Cheques are unavailable pending P3.2C. No historical backfill.') : 'Account-level payments. Official CR/VP references are assigned on posting; external cash/bank references are optional. Cheque identification is required. No cash/bank account balance is managed.'];
     }
 
     public function items(): array
     {
         return $this->db->rows('SELECT i.*,s.quantity,s.verified FROM v1_items i JOIN v1_stock s ON s.item_id=i.id ORDER BY i.code');
+    }
+
+    public function lastIssuedChallan(): ?string
+    {
+        $row=$this->db->one("SELECT id,kind,status,official_number,payload FROM v1_documents WHERE kind='CHALLAN' AND status='POSTED' ORDER BY sequence DESC,id DESC LIMIT 1");
+        return $row?ChallanNumbers::display($row):null;
     }
 
     public function parties(mixed $kind): array
@@ -81,7 +91,7 @@ final class SimpleV1
         if ($kind && (!is_string($kind) || !isset(self::EVENTS[$kind]))) {
             throw new ApiError(400, 'INVALID_DOCUMENT_KIND');
         }
-        $rows = $kind ? $this->db->rows('SELECT * FROM v1_documents WHERE kind=? ORDER BY id DESC', [$kind]) : $this->db->rows('SELECT * FROM v1_documents ORDER BY id DESC');
+        $rows = $kind ? $this->db->rows('SELECT d.*,u.display_name actor_name FROM v1_documents d JOIN users u ON u.id=d.actor_id WHERE d.kind=? ORDER BY d.id DESC', [$kind]) : $this->db->rows('SELECT d.*,u.display_name actor_name FROM v1_documents d JOIN users u ON u.id=d.actor_id ORDER BY d.id DESC');
         return array_map(fn ($d) => [...$d, 'id' => (string) $d['id'], 'party_id' => $d['party_id'] ? (string) $d['party_id'] : null, 'payload' => self::payload($d), ...ChallanNumbers::presentation($this->db, $d)], $rows);
     }
 
@@ -166,55 +176,32 @@ final class SimpleV1
 
     public function ledger(string $id, array $f): array
     {
-        $party = $this->db->one('SELECT * FROM v1_parties WHERE id=?', [$id]);
-        if (!$party) {
-            throw new ApiError(404, 'NOT_FOUND');
-        }
+        $party=$this->db->one('SELECT * FROM v1_parties WHERE id=?',[$id]);
+        if(!$party)throw new ApiError(404,'NOT_FOUND');
         self::dates($f);
-        $rows = $this->db->rows('SELECT j.*,d.date,d.official_number,d.kind,d.payload FROM v1_party_journal j JOIN v1_documents d ON d.id=j.document_id WHERE j.party_id=? ORDER BY d.date,j.id', [$id]);
-        $challanLines = [];
-        if ($party['kind'] === 'CLIENT') {
-            foreach ($this->db->rows("SELECT l.document_id,l.snapshot,l.quantity,l.rate FROM v1_lines l JOIN v1_documents d ON d.id=l.document_id WHERE d.party_id=? AND d.kind='CHALLAN' AND d.status='POSTED' ORDER BY l.document_id,l.line_no", [$id]) as $line) {
-                $challanLines[(string) $line['document_id']][] = $line;
-            }
+        $class=$f['ledgerType']??'';
+        if(!in_array($class,['','GST','NON_GST','UNCLASSIFIED'],true))throw new ApiError(400,'LEDGER_CLASS_INVALID');
+        $journals=$this->db->rows('SELECT j.*,d.date,d.official_number,d.kind,d.payload,d.corrects_id FROM v1_party_journal j JOIN v1_documents d ON d.id=j.document_id WHERE j.party_id=? ORDER BY d.date,j.id',[$id]);
+        $lines=[];
+        foreach($this->db->rows('SELECT l.* FROM v1_lines l JOIN v1_documents d ON d.id=l.document_id WHERE d.party_id=? AND d.status=\'POSTED\' ORDER BY l.document_id,l.line_no',[$id])as$l)$lines[(string)$l['document_id']][]=$l;
+        $balance=$brought=$debit=$credit=IntMath::zero();$records=[];
+        foreach($journals as$r){
+            $type=LedgerClass::resolve($this->db,$r);if($class!==''&&$class!==$type)continue;
+            $before=Exact::money($balance);$dr=Exact::cents($r['debit'],zero:true);$cr=Exact::cents($r['credit'],zero:true);$balance=$balance->plus($dr)->minus($cr);
+            if(!empty($f['from'])&&$r['date']<$f['from']){$brought=$balance;continue;}
+            if(!empty($f['to'])&&$r['date']>$f['to'])continue;
+            $debit=$debit->plus($dr);$credit=$credit->plus($cr);$p=self::payload($r);
+            $reference=$r['official_number']?:(($p['reference']??'')?:'Entry '.$r['document_id']);
+            $entry=['date'=>$r['date'],'particulars'=>$r['particulars'],'reference'=>$reference,'originalReference'=>$p['originalReference']??'','externalReference'=>$p['reference']??'','chequeReference'=>$p['chequeReference']??'','debit'=>$r['debit'],'credit'=>$r['credit'],'balance'=>Exact::money($balance),'documentId'=>(string)$r['document_id'],'ledgerType'=>$type,...ChallanNumbers::presentation($this->db,$r)];
+            if(isset($entry['displayNumber']))$entry['displayReference']=$entry['displayNumber'];
+            if(isset($entry['originalDisplayNumber']))$entry['originalDisplayReference']=$entry['originalDisplayNumber'];
+            $itemLines=in_array($r['kind'],['CHALLAN','PURCHASE','CHALLAN_RETURN'],true)?($lines[(string)$r['document_id']]??[]):[];
+            if(NonStockPurchase::is($p))$itemLines=$p['nonStockLines'];
+            [$expanded]=ItemWiseLedger::expand($entry,$itemLines,$before);
+            $search=mb_strtolower(implode(' ',[$reference,$entry['displayReference']??'',$entry['originalReference'],$entry['externalReference'],$entry['chequeReference']]));
+            if(empty($f['reference'])||str_contains($search,mb_strtolower($f['reference'])))array_push($records,...$expanded);
         }
-        $balance = $brought = $debit = $credit = IntMath::zero();
-        $records = [];
-        foreach ($rows as $r) {
-            $dr = Exact::cents($r['debit'], zero: true);
-            $cr = Exact::cents($r['credit'], zero: true);
-            $balance = $balance->plus($dr)->minus($cr);
-            if (!empty($f['from']) && $r['date'] < $f['from']) {
-                $brought = $balance;
-                continue;
-            }
-            if (!empty($f['to']) && $r['date'] > $f['to']) {
-                continue;
-            }
-            $debit = $debit->plus($dr);
-            $credit = $credit->plus($cr);
-            $p = self::payload($r);
-            $reference = $r['official_number'] ?: (BusinessCommand::truthy($p['reference'] ?? '') ? $p['reference'] : 'Entry '.$r['document_id']);
-            $entry = ['date' => $r['date'], 'particulars' => $r['particulars'], 'reference' => $reference, 'originalReference' => $p['originalReference'] ?? '', 'externalReference' => $p['reference'] ?? '', 'chequeReference' => $p['chequeReference'] ?? '', 'debit' => $r['debit'], 'credit' => $r['credit'], 'balance' => Exact::money($balance), 'documentId' => (string) $r['document_id']];
-            $display = ChallanNumbers::presentation($this->db, $r);
-            if ($party['kind'] === 'CLIENT' && $r['kind'] === 'CHALLAN') {
-                $entry['displayParticulars'] = LedgerDescriptions::challan($r, $challanLines[(string) $r['document_id']] ?? [], $r['particulars']);
-            }
-            if (isset($display['displayNumber'])) {
-                $entry['displayReference'] = $display['displayNumber'];
-            }
-            if (isset($display['originalDisplayNumber'])) {
-                $entry['originalDisplayReference'] = $display['originalDisplayNumber'];
-                $entry['displayParticulars'] = str_replace($p['originalReference'], $display['originalDisplayNumber'], $r['particulars']);
-            }
-            if (!isset($f['reference']) || $f['reference'] === '' || str_contains(mb_strtolower(implode(' ', [$entry['reference'], $entry['originalReference'], $entry['externalReference'], $entry['chequeReference'], $entry['displayReference'] ?? '', $entry['originalDisplayReference'] ?? ''])), mb_strtolower((string) $f['reference']))) {
-                if (NonStockPurchase::is($p)) { $entry['displayParticulars'] = NonStockPurchase::description($p); }
-                $records[] = $entry;
-            }
-        }
-        return ['party' => $party, 'verified' => (bool) $party['opening_verified'], 'convention' => 'Debit: owed to company / company advance. Credit: owed by company / client advance. Vendor payments debit and reduce a payable credit balance.',
-            'opening' => Exact::money($brought), 'debit' => Exact::money($debit), 'credit' => Exact::money($credit), 'closing' => Exact::money($brought->plus($debit)->minus($credit)), 'records' => $records,
-            'referenceFiltered' => isset($f['reference']) && $f['reference'] !== '', 'totalsCoverage' => 'Whole selected date range; reference search hides rows without restarting balances.'];
+        return ['party'=>$party,'verified'=>(bool)$party['opening_verified'],'ledgerType'=>$class?:'ALL','convention'=>'Debit: owed to company / vendor advance. Credit: owed by company / client advance. Item allocations include proportional document discounts; no new accounting entries are created.','opening'=>Exact::money($brought),'debit'=>Exact::money($debit),'credit'=>Exact::money($credit),'closing'=>Exact::money($brought->plus($debit)->minus($credit)),'records'=>$records,'referenceFiltered'=>!empty($f['reference']),'totalsCoverage'=>'Whole selected classification and date range. Reference search hides rows without restarting balances. Historical unclassified entries remain separate.'];
     }
 
     public function overview(): array
@@ -310,6 +297,10 @@ final class SimpleV1
             };
             foreach ($keys as $key) {
                 $totals[$key] = $totals[$key]->plus($key === 'vendorPayments' && NonStockPurchase::is($p) ? Exact::cents($p['paymentAmount'], zero:true) : $n);
+            }
+            if(in_array($r['kind'],['CLIENT_CHEQUE_RETURN','VENDOR_CHEQUE_RETURN'],true)){
+                foreach(['clientRefunds','vendorRecoveries','expenseRefunds']as$key)$totals[$key]??=IntMath::zero();
+                $key=$r['kind']==='CLIENT_CHEQUE_RETURN'?'clientRefunds':'vendorRecoveries';$totals[$key]=$totals[$key]->plus($n);
             }
             if ($r['kind'] === FinancialCorrections::KIND) {
                 foreach (['clientRefunds','vendorRecoveries','expenseRefunds'] as $key) {

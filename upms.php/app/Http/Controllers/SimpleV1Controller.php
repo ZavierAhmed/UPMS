@@ -21,10 +21,14 @@ final class SimpleV1Controller
             if ($user['passwordChangeRequired'] ?? false) {
                 throw new ApiError(403, 'PASSWORD_CHANGE_REQUIRED');
             }
-            if (!in_array('administrator', $user['roles'], true) || !OperatorPolicy::permits($user, $control ?? [], config('upms.designated_operators'), (string) config('upms.database'))) {
+            $admin=in_array('administrator',$user['roles'],true);
+            if (($admin&&!OperatorPolicy::permits($user,$control??[],config('upms.designated_operators'),(string)config('upms.database')))||(!$admin&&!\App\Upms\Uat6Access::permits($user,['inventory','sales_dispatch','accounts']))) {
                 throw new ApiError(403, 'V1_OPERATOR_ONLY');
             }
             $path = substr($request->path(), strlen('api/v1/management/simple-v1/'));
+            if(!$admin&&$path==='overview'&&!in_array('accounts',$user['roles'],true))return ['restricted'=>true];
+            if(!$admin&&in_array($path,['hafta','register','reconciliation'],true))throw new ApiError(403,'MODULE_PERMISSION_REQUIRED');
+            if(!$admin&&$path==='outstanding'&&!in_array('accounts',$user['roles'],true))throw new ApiError(403,'MODULE_PERMISSION_REQUIRED');
             if (\App\Upms\ChequeSchema::enabled() && (str_starts_with($path,'ledgers/') || in_array($path,['register','overview','outstanding'],true))) {
                 \App\Upms\ChequeSchema::ready($db);
                 if (!\App\Upms\ChequeReconciliation::run((new \App\Upms\Cheques($db))->data())['matched']) { throw new ApiError(409,'CHEQUE_RECONCILIATION_REQUIRED'); }
@@ -50,6 +54,11 @@ final class SimpleV1Controller
                 $path === 'reconciliation' => $service->reconciliation(),
                 default => throw new ApiError(404, 'NOT_FOUND'),
             };
+            if(!$admin&&$path==='documents')$answer['records']=array_values(array_filter($answer['records'],fn($d)=>in_array($d['kind'],\App\Upms\Uat6Access::readableKinds($user),true)));
+            if(!$admin&&str_starts_with($path,'documents/')&&!in_array($answer['kind'],\App\Upms\Uat6Access::readableKinds($user),true))throw new ApiError(403,'MODULE_PERMISSION_REQUIRED');
+            if(!$admin&&str_starts_with($path,'ledgers/')&&!in_array('accounts',$user['roles'],true)&&!($answer['party']['kind']==='CLIENT'&&in_array('sales_dispatch',$user['roles'],true)))throw new ApiError(403,'MODULE_PERMISSION_REQUIRED');
+            if(!$admin&&$path==='documents')$answer['records']=array_map(fn($d)=>\App\Upms\Uat6Access::documentView($d,$user),$answer['records']);
+            if(!$admin&&str_starts_with($path,'documents/'))$answer=\App\Upms\Uat6Access::documentView($answer,$user);
             if (config('upms.employee_hafta_enabled', false) && !in_array('money.accounts.view', $user['permissions'], true) && !empty($answer['moneyMovement'])) {
                 unset($answer['moneyMovement']);
                 $answer['moneyMovementRedacted'] = true;

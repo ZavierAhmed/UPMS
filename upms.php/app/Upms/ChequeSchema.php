@@ -38,7 +38,7 @@ final class ChequeSchema
         $g=json_decode(file_get_contents($path),true,32,JSON_THROW_ON_ERROR);$runtime=(string)$db->pdo()->query('SELECT CURRENT_USER()')->fetchColumn();
         // CRUD identities cannot read trigger bodies. A maintenance-generated exact-definition
         // proof is bound to this target/runtime and every plan; runtime verifies visible names.
-        $name=explode('@',$runtime)[0];$rules=[...CrudGuards::plan($name),...MoneyGuards::plan($name),...ExpenseGuards::plan($name),...EmployeeHaftaGuards::plan($name),...LaborExtensionGuards::plan($name),...ChequeGuards::plan($name)];
+        $name=explode('@',$runtime)[0];$rules=[...CrudGuards::plan($name),...MoneyGuards::plan($name),...ExpenseGuards::plan($name),...EmployeeHaftaGuards::plan($name),...LaborExtensionGuards::plan($name),...ChequeGuards::plan($name),...(Uat6Schema::enabled()?Uat6Schema::guards($name):[])];
         $names=$db->pdo()->query('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=DATABASE()')->fetchAll(PDO::FETCH_COLUMN);$expected=array_keys($rules);sort($expected);sort($names);
         $hashes=['baseHash'=>CrudGuards::hash(),'moneyHash'=>MoneyGuards::hash($name),'expenseHash'=>ExpenseGuards::hash($name),'laborHash'=>EmployeeHaftaGuards::hash($name),'extensionHash'=>LaborExtensionGuards::hash($name),'chequeHash'=>ChequeGuards::hash($name)];
         $valid=true;foreach($hashes as $key=>$hash) { if(($g[$key]??'')!==$hash) { $valid=false; } }

@@ -25,7 +25,7 @@ final class ChequeRecovery
         sort($tables);
         return $tables;
     }
-    public static function evidence(array $s, bool $cumulative = false): array
+    public static function evidence(array $s, bool $cumulative = false,array $uat6Data=[]): array
     {
         $data = [];
         foreach ($cumulative ? array_keys(CumulativeProduction::schema()['tables']) : self::tables() as $t) {
@@ -44,7 +44,7 @@ final class ChequeRecovery
         $labor = EmployeeHaftaReconciliation::run($data);
         $commands = EmployeeHaftaReconciliation::commands($data);
         $extension = LaborExtensionReconciliation::run($data, true);
-        $integrity = Integrity::inspect($data['v1_documents'],$data['v1_commands'],$data['users'],$data['v1_items'],$data['v1_parties'],$data['v1_audit'],$data['money_batches'],$data['expense_master_audit'],$data);
+        $integrity = Integrity::inspect($data['v1_documents'],$data['v1_commands'],$data['users'],$data['v1_items'],$data['v1_parties'],$data['v1_audit'],$data['money_batches'],$data['expense_master_audit'],$data,$uat6Data);
         return ['matched' => $cheques['matched'] && $base['matched'] && $labor['matched'] && $commands['matched'] && $extension['matched'] && !$integrity['invalid'],'cheques'=>$cheques,'financial' => $base,'labor' => $labor,'commands' => $commands,'extension' => $extension,'integrity' => $integrity];
     }
     public static function capture(PDO $pdo, string $runtime): array

@@ -1,5 +1,6 @@
 import logo from '../../src/assets/unique_plastic_logos_hd/unique_plastic.svg';
-export function PrintHeader({title,from,to,context,reference,contact=false}){
+import {reportCompany as company} from './reportCompany.js';
+export function PrintHeader({title,from,to,date,context,reference}){
  // Approved identity/contact snapshot from src/data/company.js (owner-confirmed W03.3 address).
- return <header hidden className="upms-print-header"><img src={logo} alt="Unique Plastic Industry"/><div><strong>Unique Plastic Industry</strong><h1>{title}</h1>{contact&&<p>F-260/A, Wali Road, Metroville, S.I.T.E., Karachi 75700, Pakistan · 0314-2113472 · uniqueplastic56@gmail.com</p>}{(from!==undefined||to!==undefined)&&<p>Period: {from||'Start'} — {to||'Present'}</p>}{context&&<p>{context}</p>}{reference&&<p>{reference}</p>}<p>PKR · quantities in bottles where shown</p></div></header>;
+ return <header hidden className="upms-print-header"><img src={logo} alt="Unique Plastic Industry"/><div><strong>{company.name}</strong><h1>{title.replace(/\s*·\s*(POSTED|DRAFT|CANCELLED)$/,'')}</h1><p>{company.address} · {company.whatsappLabel} · {company.email}</p><p>{company.website.replace(/^https?:\/\//,'' )}</p>{date?<p>Date: {date}</p>:(from||to)?<p>Period: {from||'Start'} — {to||'Present'}</p>:null}{context&&<p>{context}</p>}{reference&&<p>{reference.replace(/^\s*·\s*/,'')}</p>}</div></header>;
 }

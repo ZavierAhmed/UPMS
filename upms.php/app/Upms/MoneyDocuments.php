@@ -15,13 +15,15 @@ final class MoneyDocuments
 
     public static function required(array $p): bool
     {
+        if(Uat6VendorCheques::shape($p)&&$p['method']==='CHEQUE_FORWARDED')return false;
+        if(Uat6VendorCheques::shape($p)&&$p['kind']==='VENDOR_CHEQUE_RETURN')return true;
         return in_array($p['kind'], ['CLIENT_PAYMENT', 'VENDOR_PAYMENT', 'EXPENSE',FinancialCorrections::KIND], true)
             || ($p['kind'] === 'PURCHASE' && ($p['paidImmediately'] ?? false));
     }
 
     public static function credit(array $p): bool
     {
-        return $p['kind'] === 'CLIENT_PAYMENT' || ($p['kind'] === FinancialCorrections::KIND && FinancialCorrections::incoming($p));
+        return $p['kind'] === 'CLIENT_PAYMENT' || (Uat6VendorCheques::shape($p)&&$p['kind']==='VENDOR_CHEQUE_RETURN') || ($p['kind'] === FinancialCorrections::KIND && FinancialCorrections::incoming($p));
     }
 
     public static function validate(array $p): void
@@ -30,7 +32,7 @@ final class MoneyDocuments
             V1Input::field('method', 'Legacy cheque receipt posting and payment reversal are blocked with Money Accounts enabled. Use the separately enabled cheque lifecycle; receipt/deposit do not settle the customer balance.', 'MONEY_CHEQUE_PENDING');
         }
         if (self::required($p)) {
-            if (!in_array($p['method'] ?? '', ['CASH', 'BANK_TRANSFER'], true) && !self::cheque($p)) {
+            if (!in_array($p['method'] ?? '', ['CASH', 'BANK_TRANSFER'], true) && !self::cheque($p)&&!Uat6VendorCheques::shape($p)) {
                 V1Input::field('method', 'Choose cash or bank transfer.');
             }
             if (!is_string($p['moneyAccountId'] ?? null) || !preg_match('/^[1-9][0-9]{0,19}$/D', $p['moneyAccountId'])) {
@@ -138,7 +140,7 @@ final class MoneyDocuments
             $posting = array_values(array_filter($audits, fn ($e) => $e['reference'] === (string)($d['official_number'] ?? $id)));
             $poster = count($posting) === 1 ? (string)$posting[0]['actor_id'] : null;
             if (!$d || $d['status'] !== 'POSTED' || ($p['moneyIntegrationVersion'] ?? '') !== self::VERSION || !self::required($p)
-                || (!in_array($p['method'] ?? '', ['CASH', 'BANK_TRANSFER'], true) && !self::cheque($p))
+                || (!in_array($p['method'] ?? '', ['CASH', 'BANK_TRANSFER'], true) && !self::cheque($p)&&!Uat6VendorCheques::shape($p))
                 || ($types[$account] ?? '') !== (($p['method'] ?? '') === 'CASH' ? 'CASH_HOLDER' : 'BANK')
                 || $b['source_key'] !== MoneyAccounts::sourceKey($id) || $b['date'] !== $d['date'] || $b['amount'] !== (NonStockPurchase::is($p) ? $p['paymentAmount'] : $d['total'])
                 || (string)$b['actor_id'] !== $poster || $b['kind'] !== ($credit ? 'SOURCE_CREDIT' : 'SOURCE_DEBIT')

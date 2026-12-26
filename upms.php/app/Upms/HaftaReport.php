@@ -125,7 +125,7 @@ final class HaftaReport
                 } elseif ($d['kind'] === 'CLIENT_PAYMENT') {
                     $receipts = $receipts->plus($amount);
                     $rows[] = ['date' => $d['date'], 'kind' => $d['kind'], 'reference' => $reference, 'description' => 'Client receipt · '.($p['method'] ?? '').' (not classified as advance)', 'quantity' => '', 'rate' => '', 'amount' => $d['total']];
-                } elseif ($d['kind'] === 'PAYMENT_REVERSAL' || ($d['kind'] === FinancialCorrections::KIND && ($p['originalKind'] ?? '') === 'CLIENT_PAYMENT')) {
+                } elseif (in_array($d['kind'],['PAYMENT_REVERSAL','CLIENT_CHEQUE_RETURN'],true) || ($d['kind'] === FinancialCorrections::KIND && ($p['originalKind'] ?? '') === 'CLIENT_PAYMENT')) {
                     $reversals = $reversals->plus($amount);
                     $rows[] = ['date' => $d['date'], 'kind' => $d['kind'], 'reference' => $reference, 'description' => $d['kind'] === FinancialCorrections::KIND ? 'Actual full customer refund · '.$p['originalReference'] : 'Receipt reversal', 'quantity' => '', 'rate' => '', 'amount' => $d['total']];
                 }

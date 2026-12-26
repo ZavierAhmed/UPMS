@@ -167,7 +167,8 @@ final class Reconciliation
         if (!$refunds['matched']) {
             $mismatches[] = 'Refund source/journal evidence mismatch';
         }
-        $integrity = Integrity::inspect($docs, $this->db->rows('SELECT * FROM v1_commands ORDER BY `key`'), $this->db->rows('SELECT id FROM users'), $this->db->rows('SELECT id,code FROM v1_items'), $this->db->rows('SELECT id FROM v1_parties'), $audit, $moneyBatches, $expenseAudit, $labor !== null ? (new EmployeeHafta($this->db))->data() : []);
+        $uat6=Uat6Schema::enabled()?['uat6_documents'=>$this->db->rows('SELECT * FROM uat6_documents'),'uat6_vendor_cheque_events'=>$this->db->rows('SELECT * FROM uat6_vendor_cheque_events')]:[];
+        $integrity = Integrity::inspect($docs, $this->db->rows('SELECT * FROM v1_commands ORDER BY `key`'), $this->db->rows('SELECT id FROM users'), $this->db->rows('SELECT id,code FROM v1_items'), $this->db->rows('SELECT id FROM v1_parties'), $audit, $moneyBatches, $expenseAudit, $labor !== null ? (new EmployeeHafta($this->db))->data() : [],$uat6);
         $integrityFindings = $integrity['findings'];
         foreach ($integrityFindings as $f) {
             if ($f['severity'] === 'error') {
@@ -211,7 +212,7 @@ final class Reconciliation
                 if (NonStockPurchase::is($p)) {
                     $total = Exact::cents(NonStockPurchase::total($p));
                     if ($ls || $ss || BusinessCommand::json(NonStockPurchase::prepare($p)) !== BusinessCommand::json($p)) { $mismatches[] = 'Non-stock purchase evidence '.$d['id']; }
-                } elseif (in_array($d['kind'], ['STOCK_OPENING', 'PRODUCTION', 'PURCHASE', 'CHALLAN', 'STOCK_CORRECTION'], true)) {
+                } elseif (in_array($d['kind'], ['STOCK_SCRAP','STOCK_OPENING', 'PRODUCTION', 'PURCHASE', 'CHALLAN', 'STOCK_CORRECTION'], true)) {
                     if (count($ls) !== count($p['lines'])) {
                         $mismatches[] = 'Line count '.$d['id'];
                     }
@@ -220,7 +221,7 @@ final class Reconciliation
                         $rate = in_array($d['kind'], ['CHALLAN', 'PURCHASE'], true) ? self::cents($l['rate']) : N::zero();
                         $amount = $quantity->multipliedBy($rate);
                         $total = $total->plus($amount);
-                        $expectedStock[$l['itemId']] = ($expectedStock[$l['itemId']] ?? N::zero())->plus($d['kind'] === 'CHALLAN' ? $quantity->negated() : $quantity);
+                        $expectedStock[$l['itemId']] = ($expectedStock[$l['itemId']] ?? N::zero())->plus(in_array($d['kind'],['CHALLAN','STOCK_SCRAP'],true) ? $quantity->negated() : $quantity);
                         $saved = null;
                         foreach ($ls as $row) {
                             if ($row['line_no'] === $i + 1) {
@@ -334,6 +335,10 @@ final class Reconciliation
                     if ($p['paidImmediately'] ?? false) {
                         $debit = NonStockPurchase::is($p) ? Exact::cents($p['paymentAmount'], zero:true) : $total;
                     }
+                } elseif (in_array($d['kind'],['CLIENT_CHEQUE_RETURN','VENDOR_CHEQUE_RETURN'],true)) {
+                    $total=self::cents($p['amount']);$source=null;foreach($docs as$original)if((string)$original['id']===($p['correctsId']??''))$source=$original;
+                    if(!$source||$source['status']!=='POSTED'||$source['total']!==$d['total']||!Uat6VendorCheques::shape($p))$mismatches[]='Cheque return source '.$d['id'];
+                    if($d['kind']==='CLIENT_CHEQUE_RETURN')$debit=$total;else$credit=$total;
                 } elseif (in_array($d['kind'], ['CLIENT_PAYMENT', 'VENDOR_PAYMENT'], true)) {
                     $total = self::cents(json_decode($d['payload'], false, flags: JSON_THROW_ON_ERROR)->amount ?? null, zero: false);
                     if ($d['kind'] === 'CLIENT_PAYMENT') {

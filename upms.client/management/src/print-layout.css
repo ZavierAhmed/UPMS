@@ -1,4 +1,5 @@
 .upms-print-header,.upms-print-totals{display:none}
+.expense-print-summary{display:none}
 @media print{
  @page{size:A4 landscape;margin:12mm}
  html,body,.simple-v1.management{background:white!important;color:#171b20!important;width:auto!important;min-width:0!important;font-size:10pt!important}
@@ -50,6 +51,21 @@
 /* Preserve item-per-line ledger descriptions on screen and in printed output. */
 .party-ledger-report td:nth-child(2){white-space:pre-line}
 @media print{.demo-banner,.testing-banner,.environment-banner{display:none!important}.simple-v1.management .party-ledger-report td:nth-child(2){white-space:pre-line!important}}
+@media print{
+ .simple-v1.management .v1-challan .v1-quantity-total{display:none!important}
+ .simple-v1.management .v1-challan .v1-signatures{display:flex!important;justify-content:space-between;gap:15mm;padding-top:15mm!important;margin-top:4mm!important}
+ .simple-v1.management .v1-challan .v1-signatures span{flex:1}
+ .simple-v1.management .document-detail[data-document-kind="EXPENSE"]>:not(.upms-print-header):not(.expense-print-summary){display:none!important}
+ .simple-v1.management .expense-print-summary{display:block!important;padding:5mm 0!important}
+ .simple-v1.management .expense-print-summary h2{margin:0 0 5mm!important}
+ .simple-v1.management .expense-print-summary dl>div{display:grid!important;grid-template-columns:38mm 1fr;gap:5mm;padding:3mm 0;border-bottom:1px solid #eee}
+ .simple-v1.management .expense-print-summary dt{font-weight:600}.simple-v1.management .expense-print-summary dd{margin:0}
+ .expense-print-context{display:none!important}
+}
 
 /* Keep the PDF preparation frame off screen without inline style permissions. */
 .report-export-frame{position:fixed;left:-20000px;top:0;width:1120px;height:800px}
+.standalone-line { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; align-items:end; margin:12px 0; }
+.preserve-lines { white-space:pre-line; }
+.document-authorization { margin-top:24px; break-inside:avoid; }
+.document-authorization img { width:170px; height:auto; max-width:100%; object-fit:contain; }

@@ -1,0 +1,11 @@
+<?php
+declare(strict_types=1);
+if(PHP_SAPI!=='cli'){http_response_code(404);exit(1);}ini_set('display_errors','0');ini_set('zend.exception_ignore_args','1');
+require dirname(__DIR__).'/vendor/autoload.php';
+try{
+ if($argc!==3)throw new RuntimeException('UAT6_BACKUP_READER_AND_DEFINER_PROFILES_REQUIRED');
+ $app=require dirname(__DIR__).'/bootstrap/app.php';$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();$runtime=App\Upms\ProductionProfile::load(config('upms.production_profile'));$db=$app->make(App\Upms\Database::class);$pdo=$db->pdo();App\Upms\Uat6Schema::ready($db);
+ $reader=App\Upms\ProductionProfile::load($argv[1],'cumulative-recovery-verification');$definer=App\Upms\ProductionProfile::load($argv[2],'cumulative-recovery-verification');$a=App\Upms\ProductionConnection::connect($reader);$b=App\Upms\ProductionConnection::connect($definer);$identity=static function(PDO $p):string{return App\Upms\StagingIdentityTransition::fingerprint(array_map('strval',$p->query('SELECT DATABASE() schema_name,@@server_id server_id,@@hostname server_hostname,VERSION() version')->fetch(PDO::FETCH_ASSOC)));};
+ $proof=App\Upms\CumulativeProduction::privateEvidence($runtime,'cumulativeEvidence');if($identity($a)!==$identity($pdo)||$identity($b)!==$identity($pdo)||$reader['account']!==($runtime['backupAccount']??'')||$definer['account']!==$proof['accounts']['definer'])throw new RuntimeException('UAT6_BACKUP_SCOPED_IDENTITIES_REQUIRED');
+ $public=base64_decode(trim(stream_get_contents(STDIN,128)),true);if(!$public||strlen($public)!==SODIUM_CRYPTO_BOX_PUBLICKEYBYTES)throw new RuntimeException('UAT6_BACKUP_RECIPIENT_REJECTED');$snapshot=App\Upms\Uat6Recovery::capture($a,$b,explode('@',$runtime['account'])[0],$proof['accounts']);$cipher=App\Upms\Uat6Recovery::encrypt($snapshot,$public);if(fwrite(STDOUT,$cipher)!==strlen($cipher))throw new RuntimeException('UAT6_BACKUP_WRITE_FAILED');fwrite(STDERR,json_encode(['format'=>App\Upms\Uat6Recovery::FORMAT,'sha256'=>hash('sha256',$cipher),'tables'=>51,'guards'=>148,'historicalReceiptRetained'=>true,'privateSignatureAssets'=>count($snapshot['privateSignatureAssets'])],JSON_THROW_ON_ERROR).PHP_EOL);
+}catch(Throwable $e){fwrite(STDERR,preg_match('/^[A-Z][A-Z0-9_]{5,100}$/D',$e->getMessage())?$e->getMessage().PHP_EOL:"UAT6_BACKUP_FAILED\n");exit(1);}

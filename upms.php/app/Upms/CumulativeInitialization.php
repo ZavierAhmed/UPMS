@@ -118,12 +118,13 @@ final class CumulativeInitialization
         }
         [, $steps] = self::plan();
         $inventory = self::inventory($reader, $definer);
-        if (count($inventory['table']) !== 47 || count($inventory['guard']) !== 133) {
+        if (count($inventory['table']) !== 47+(Uat6Schema::enabled()?count(Uat6Schema::plan()):0) || count($inventory['guard']) !== 133+(Uat6Schema::enabled()?count(Uat6Schema::guards(explode('@',$accounts['runtime'])[0])):0)) {
             throw new RuntimeException('CUMULATIVE_OBJECT_SET_REJECTED');
         }
         foreach ($steps as $step) {
             self::verifyStep($reader, $step, $inventory, $accounts, false);
         }
+        if (Uat6Schema::enabled()) { Uat6Schema::verifyGuards($definer,explode('@',$accounts['runtime'])[0]); }
         self::verifyGrant($reader, (string)$reader->query('SELECT DATABASE()')->fetchColumn(),
             $backupAccount ?? $accounts['installer'], $backupAccount === null ? ['CREATE','REFERENCES','SELECT','INSERT','UPDATE'] : ['SELECT']);
         self::verifyGrant($definer, (string)$reader->query('SELECT DATABASE()')->fetchColumn(),

@@ -434,3 +434,6 @@ FodyWeavers.xsd
 
 # Intermediate PDF render and pagination fixtures; final samples live in output/pdf.
 /tmp/pdfs/
+
+# UAT-6 private signature derivatives, synthetic evidence and local assets.
+/tmp/uat6/

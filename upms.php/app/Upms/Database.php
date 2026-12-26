@@ -38,6 +38,7 @@ final class Database
         }
         $pdo->exec("SET SESSION time_zone = '+00:00', innodb_lock_wait_timeout = 3, sql_mode = 'STRICT_ALL_TABLES,NO_ENGINE_SUBSTITUTION'");
         $pdo->exec('SET SESSION max_statement_time = 5');
+        if (Uat6Schema::enabled()) { Uat6Schema::verify($pdo); }
         return $this->connection = $pdo;
     }
 
@@ -50,6 +51,7 @@ final class Database
                 throw new ApiError(503,'CUMULATIVE_SMTP_RELEASE_NOT_APPROVED');
             }
             CumulativeProduction::runtime($pdo, $c);
+            if (Uat6Schema::enabled()) { Uat6Schema::verify($pdo); }
             if (config('upms.origin') !== $c['origin']) {
                 throw new ApiError(503,'PRODUCTION_ORIGIN_REJECTED');
             }

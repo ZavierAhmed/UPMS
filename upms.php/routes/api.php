@@ -33,6 +33,15 @@ Route::get('/readyz', function () {
     }
 });
 Route::prefix('/api/v1/management')->middleware(UpmsBoundary::class)->group(function () {
+    Route::get('/simple-v1/uat6/vendor-cheques', \App\Http\Controllers\VendorChequeController::class);
+    Route::post('/simple-v1/uat6/vendor-cheques', \App\Http\Controllers\VendorChequeController::class);
+    Route::post('/simple-v1/uat6/vendor-cheques/{id}/{operation}', \App\Http\Controllers\VendorChequeController::class)->whereIn('operation',['cleared','returned']);
+    Route::get('/simple-v1/uat6/signature/{hash}', \App\Http\Controllers\StandaloneDocumentController::class);
+    Route::get('/simple-v1/uat6/documents', \App\Http\Controllers\StandaloneDocumentController::class);
+    Route::post('/simple-v1/uat6/documents', \App\Http\Controllers\StandaloneDocumentController::class);
+    Route::get('/simple-v1/uat6/documents/{id}', \App\Http\Controllers\StandaloneDocumentController::class);
+    Route::get('/simple-v1/money-summary', \App\Http\Controllers\Uat6ReportController::class);
+    Route::get('/simple-v1/party-balance/{id}', \App\Http\Controllers\Uat6ReportController::class);
     Route::get('/simple-v1/cheques', \App\Http\Controllers\ChequeController::class);
     Route::post('/simple-v1/cheques', \App\Http\Controllers\ChequeController::class);
     Route::post('/simple-v1/cheque-identity', [\App\Http\Controllers\ChequeController::class, 'identity']);

@@ -13,7 +13,7 @@ final class MoneyAccountsController
     {
         if ($request->method() === 'GET') {
             $result = $db->readTransaction(function () use ($request, $commands, $money, $db) {
-                [$user] = $commands->operator($request->attributes->get('upms.session'));
+                [$user] = $commands->operator($request->attributes->get('upms.session'),['accounts']);
                 if (config('upms.employee_hafta_enabled', false)) {
                     \App\Upms\EmployeeHafta::permit($user, 'money.accounts.view');
                 }

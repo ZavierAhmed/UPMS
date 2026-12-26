@@ -3,6 +3,14 @@
 declare(strict_types=1);
 
 return [
+    'uat6_enabled' => env('UPMS_UAT6_ENABLED', false),
+    'uat6_writes_enabled' => env('UPMS_UAT6_WRITES_ENABLED', true),
+    'uat6_evidence' => env('UPMS_UAT6_EVIDENCE', ''),
+    'uat6_evidence_sha256' => env('UPMS_UAT6_EVIDENCE_SHA256', ''),
+    'uat6_signature_root' => env('UPMS_UAT6_SIGNATURE_ROOT', ''),
+    'uat6_signature_sha256' => env('UPMS_UAT6_SIGNATURE_SHA256', ''),
+    'uat6_release_manifest' => env('UPMS_UAT6_RELEASE_MANIFEST', ''),
+    'uat6_release_manifest_sha256' => env('UPMS_UAT6_RELEASE_MANIFEST_SHA256', ''),
     // Default synthetic profile; verified private production configuration is separate.
     'enabled' => env('UPMS_ENABLED', false),
     'labor_classification_enabled' => env('UPMS_LABOR_CLASSIFICATION_ENABLED', false),

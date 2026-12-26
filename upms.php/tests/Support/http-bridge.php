@@ -29,7 +29,7 @@ $cookies = [];
 foreach ($response->headers->getCookies() as $cookie) {
     $cookies[$cookie->getName()] = $cookie->getValue();
 }
-$binary=$response->headers->get('Content-Type')==='application/octet-stream';
+$binary=$response->headers->get('Content-Type')==='application/octet-stream'||str_starts_with((string)$response->headers->get('Content-Type'),'image/');
 $payload=['status'=>$response->getStatusCode(),'raw'=>$binary?base64_encode($response->getContent()):$response->getContent(),'cookies'=>$cookies];
 if ($response->headers->has('X-Request-ID')) {
     $payload['requestReference'] = $response->headers->get('X-Request-ID');

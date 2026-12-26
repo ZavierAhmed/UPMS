@@ -1,0 +1,9 @@
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {resolve} from 'node:path';
+const source=await readFile('scripts/uat6-host-backup.php','utf8'),key=process.env.USERPROFILE+'/.ssh/upms_godaddy',target='tsn6az96j3v7@unique-plastic.com';
+let output;try{output=execFileSync('C:/Windows/System32/OpenSSH/ssh.exe',['-T','-i',key,'-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=15',target,'/opt/alt/php83/usr/bin/php'],{input:source,encoding:'utf8',timeout:60000,windowsHide:true,stdio:['pipe','pipe','inherit']});}catch(e){if(e.stdout)await writeFile('tmp/uat6/evidence/host-backup-failure.json',e.stdout);throw Error('STAGING_BACKUP_FAILED');}
+const result=JSON.parse(output);if(!result.passed||!/^\/home\/tsn6az96j3v7\/upms-private\/uat6\/before-[0-9-]+$/.test(result.privateBackup))throw Error('STAGING_BACKUP_RECEIPT_REJECTED');await writeFile('tmp/uat6/evidence/host-backup.json',JSON.stringify(result,null,2));const local='tmp/uat6/private/host-backup';await mkdir(local,{recursive:true});
+for(const[name,proof]of Object.entries(result.files)){if(!['database.upmsbk','release-private.tar.gz.sealed'].includes(name))throw Error('BACKUP_FILE_REJECTED');execFileSync('C:/Windows/System32/OpenSSH/scp.exe',['-i',key,'-o','BatchMode=yes','-o','StrictHostKeyChecking=yes',target+':'+result.privateBackup+'/'+name,resolve(local,name)],{windowsHide:true,timeout:60000,stdio:'inherit'});const bytes=await readFile(local+'/'+name);if(bytes.length!==proof.bytes||createHash('sha256').update(bytes).digest('hex')!==proof.sha256)throw Error('OFFHOST_BACKUP_HASH_REJECTED');}
+result.offHostEncryptedCopiesVerified=true;await writeFile('tmp/uat6/evidence/host-backup.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));

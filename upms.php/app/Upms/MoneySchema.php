@@ -27,7 +27,7 @@ final class MoneySchema
         $expected = realpath(dirname(__DIR__, 3).'/tmp/php-runtime/php2-engine-1793148736638');
         $fresh = realpath(dirname(__DIR__, 3).'/tmp/php-runtime/uat5b-engine');
         $normalize = static fn ($s) => strtolower(rtrim(str_replace('\\', '/', (string)$s), '/'));
-        if (PHP_SAPI !== 'cli' || !$expected || !preg_match($pattern, (string)$row['db']) || !str_starts_with($row['version'], '10.11.19-MariaDB') || (int)$row['port'] !== 3330 || $row['binding'] !== '127.0.0.1' || !in_array($normalize($row['datadir']),array_filter([$normalize($expected),$fresh?$normalize($fresh):null]),true)) {
+        if (PHP_SAPI !== 'cli' || (!$expected && !$fresh) || !preg_match($pattern, (string)$row['db']) || !str_starts_with($row['version'], '10.11.19-MariaDB') || (int)$row['port'] !== 3330 || $row['binding'] !== '127.0.0.1' || !in_array($normalize($row['datadir']),array_filter([$expected?$normalize($expected):null,$fresh?$normalize($fresh):null]),true)) {
             throw new \RuntimeException('ISOLATED_MONEY_ENGINE_REQUIRED');
         }
     }

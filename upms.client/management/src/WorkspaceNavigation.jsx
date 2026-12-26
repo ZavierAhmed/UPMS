@@ -3,9 +3,10 @@ import {Icon} from './Icons.jsx';
 
 const groups=[
  ['Overview',['']],
- ['Stock & deliveries',['items','stock-in','challans','challan-returns']],
- ['Customers & suppliers',['clients','vendors','client-payments','vendor-payments','cheques']],
- ['Money & people',['money-accounts','employee-hafta','employees','expenses']],
+ ['Stock & deliveries',['items','stock-in','stock-scrapping','challans','challan-returns']],
+ ['Customers & suppliers',['clients','vendors','client-payments','vendor-payments','cheques','vendor-cheques']],
+ ['Business documents',['bills','quotations']],
+ ['Money & people',['money-accounts','money-summary','employee-hafta','employees','expenses']],
  ['Reports & administration',['ledgers','reports','company-transactions','expense-reports','expense-categories','settings']],
 ];
 

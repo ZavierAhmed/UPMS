@@ -26,6 +26,8 @@ final class ChequeReconciliation
                     case 'CLIENT_PAYMENT':
                         $credit=$total;if(Exact::money(Exact::cents($p['amount']))!==$doc['total']) { throw new \RuntimeException(); }
                         if(($p['method']??'')==='CHEQUE_CLEARED'&&$before->compareTo($total)<0) { $add('CHEQUE_RECEIVABLE_SOURCE_INSUFFICIENT',$doc['id']); }break;
+                    case 'CLIENT_CHEQUE_RETURN':
+                        if(!Uat6VendorCheques::shape($p)||($byId[$p['correctsId']]['kind']??'')!=='CLIENT_PAYMENT')throw new \RuntimeException();$debit=$total;break;
                     case 'PAYMENT_REVERSAL':
                         if(($byId[$p['correctsId']]['kind']??'')!=='CLIENT_PAYMENT') { throw new \RuntimeException(); }$debit=$total;break;
                     case 'FINANCIAL_REFUND':

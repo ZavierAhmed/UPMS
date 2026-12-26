@@ -38,7 +38,7 @@ final class V1Input
         ]);
     }
 
-    public static function document(object $input, bool $moneyEnabled = false, bool $expenseEnabled = false, bool $laborEnabled = false, bool $chequeClearance = false): array
+    public static function document(object $input, bool $moneyEnabled = false, bool $expenseEnabled = false, bool $laborEnabled = false, bool $chequeClearance = false,bool $vendorCheque=false): array
     {
         $errors = [];
         $aborted = false;
@@ -49,14 +49,15 @@ final class V1Input
             'kind' => ['enum', array_keys(SimpleV1::EVENTS)], 'date' => ['date'], 'partyId' => ['id', 'nullable', 'default', null], 'originalId' => ['id', 'optional'],
             'nonStock' => ['bool','optional'], 'nonStockLines' => ['nonStockLines','optional'], 'paymentAmount' => ['string','optional'],
             'customChallanNumber' => ['text',40,0,'optional'],
+            'ledgerType' => ['enum',['GST','NON_GST','UNCLASSIFIED'],'optional'],
             'reference' => ['text', 150, 0, 'default', ''], 'remarks' => ['text', 1000, 0, 'default', ''], 'reason' => ['text', 500, 0, 'default', ''],
             'amount' => ['string', 'default', '0'], 'discountMode' => ['enum', ['NONE', 'FIXED', 'PERCENT'], 'default', 'NONE'], 'discountValue' => ['string', 'default', '0'],
             'category' => ['text', 100, 0, 'default', ''], 'description' => ['text', 500, 0, 'default', ''], 'payee' => ['text', 150, 0, 'default', ''],
-            'paymentStatus' => ['enum', ['PAID'], 'optional'], 'direction' => ['enum', ['OWED_TO_COMPANY', 'OWED_BY_COMPANY'], 'optional'], 'method' => ['enum', ['CASH', 'BANK_TRANSFER', 'CHEQUE_RECEIVED', ...($chequeClearance ? ['CHEQUE_CLEARED'] : [])], 'optional'],
+            'paymentStatus' => ['enum', ['PAID'], 'optional'], 'direction' => ['enum', ['OWED_TO_COMPANY', 'OWED_BY_COMPANY'], 'optional'], 'method' => ['enum', ['CASH', 'BANK_TRANSFER', 'CHEQUE_RECEIVED', ...($chequeClearance ? ['CHEQUE_CLEARED'] : []),...($vendorCheque?['CHEQUE_ISSUED','CHEQUE_FORWARDED']:[])], 'optional'],
             'chequeReference' => ['text', 150, 0, 'default', ''], 'correctsId' => ['id', 'optional'], 'vehicle' => ['text', 100, 0, 'default', ''], 'driver' => ['text', 100, 0, 'default', ''],
             'time' => ['time', 5, 0, 'default', ''], 'address' => ['text', 1000, 0, 'default', ''], 'paidImmediately' => ['bool', 'default', false], 'lines' => ['lines', 'default', []],
         ], parentErrors: $errors, aborted: $aborted, laborEnabled: $laborEnabled);
-        if (!$aborted && in_array($parsed['kind'], ['STOCK_CORRECTION', 'PAYMENT_REVERSAL', 'OPENING_CORRECTION'], true) && strlen(mb_convert_encoding($parsed['reason'], 'UTF-16LE', 'UTF-8')) / 2 < 3) {
+        if (!$aborted && in_array($parsed['kind'], ['STOCK_SCRAP','STOCK_CORRECTION', 'PAYMENT_REVERSAL', 'OPENING_CORRECTION'], true) && strlen(mb_convert_encoding($parsed['reason'], 'UTF-16LE', 'UTF-8')) / 2 < 3) {
             self::issue($errors, 'reason');
         }
         if ($errors) {

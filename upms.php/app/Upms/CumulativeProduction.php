@@ -22,7 +22,7 @@ final class CumulativeProduction
 
     public static function permissions(): array
     {
-        return array_values(array_unique([...CleanInitialization::plan()['permissions'],
+        return array_values(array_unique([...(Uat6Schema::enabled()?Uat6Access::permissions():[]),...CleanInitialization::plan()['permissions'],
             ...EmployeeHaftaSchema::PERMISSIONS, ...LaborExtensionSchema::PERMISSIONS,
             ...ChequeSchema::PERMISSIONS]));
     }
@@ -147,7 +147,7 @@ final class CumulativeProduction
         $roles=[];$grants=[];
         foreach (CleanInitialization::plan()['roles'] as $role) {
             $roles[]=$role['code'].'|'.$role['name'];
-            foreach ($role['code']==='administrator' ? $wanted : $role['permissions'] as $permission) {
+            foreach ($role['code']==='administrator' ? $wanted : [...$role['permissions'],...(Uat6Schema::enabled()?(Uat6Access::GRANTS[$role['code']]??[]):[])] as $permission) {
                 $grants[]=$role['code'].'|'.$permission;
             }
         }
@@ -185,7 +185,7 @@ final class CumulativeProduction
         ChequeExtras::runtimePrivileges($pdo);
         $schema = self::schema();
         $tables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
-        $expected = array_keys($schema['tables']);
+        $expected = [...array_keys($schema['tables']),...(Uat6Schema::enabled()?array_keys(Uat6Schema::plan()):[])];
         sort($tables);
         sort($expected);
         if ($tables !== $expected) {
@@ -195,7 +195,7 @@ final class CumulativeProduction
             CleanInitialization::verifyTable($pdo, ['table'=>$table,'sql'=>$ddl]);
         }
         $names = $pdo->query('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=DATABASE()')->fetchAll(PDO::FETCH_COLUMN);
-        $expectedNames = array_column($schema['guards'], 'name');
+        $expectedNames = [...array_column($schema['guards'], 'name'),...(Uat6Schema::enabled()?array_keys(Uat6Schema::guards(explode('@',$proof['accounts']['runtime'])[0])):[])];
         sort($names);
         sort($expectedNames);
         // MariaDB may hide even trigger names from an identity without TRIGGER.
