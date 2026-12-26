@@ -13,6 +13,10 @@ final class CleanInitialization
     public const BUSINESS = ['v1_items','v1_stock','v1_parties','v1_documents','v1_lines','v1_stock_journal','v1_party_journal','v1_audit','v1_commands'];
     public static function target(PDO $pdo): string
     {
+        $historical = StagingIdentityTransition::historicalTarget($pdo);
+        if ($historical !== null) {
+            return $historical;
+        }
         $row = $pdo->query('SELECT DATABASE() schema_name,@@server_id server_id,@@hostname server_hostname,VERSION() version')->fetch(PDO::FETCH_ASSOC);
         return hash('sha256', json_encode(array_map('strval', $row), JSON_THROW_ON_ERROR));
     }

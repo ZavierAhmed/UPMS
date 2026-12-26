@@ -45,6 +45,18 @@ final class ProductionProfile
                 }
             }
         }
+        if (isset($c['identityTransitionFile']) || isset($c['identityTransitionSha256'])) {
+            $transition = $c['identityTransitionFile'] ?? '';
+            if ($c['schema'] !== 'upms_stage_5' || !is_string($transition)
+                || is_link($transition) || !is_file($transition)
+                || realpath(dirname($transition)) !== $private
+                || realpath($transition) !== $private.DIRECTORY_SEPARATOR.basename($transition)
+                || (PHP_OS_FAMILY !== 'Windows' && (fileperms($transition) & 0077))
+                || !preg_match('/^[a-f0-9]{64}$/D', $c['identityTransitionSha256'] ?? '')
+                || !hash_equals($c['identityTransitionSha256'], hash_file('sha256', $transition))) {
+                throw new ApiError(503, 'STAGING_IDENTITY_TRANSITION_FILE_REJECTED');
+            }
+        }
         $secret = @file_get_contents($c['passwordFile']);
         if ($secret === false) {
             throw new ApiError(503, 'PRODUCTION_PASSWORD_FILE_UNREADABLE');

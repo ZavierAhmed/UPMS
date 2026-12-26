@@ -85,6 +85,7 @@ final class ProductionConnection
         $progress?->__invoke('session_configuration');
         $pdo->exec("SET SESSION time_zone = '+00:00', innodb_lock_wait_timeout=3, sql_mode='STRICT_ALL_TABLES,NO_ENGINE_SUBSTITUTION'");
         $pdo->exec('SET SESSION max_statement_time=5');
+        StagingIdentityTransition::bind($pdo, $c, $target);
         return $pdo;
     }
 }
