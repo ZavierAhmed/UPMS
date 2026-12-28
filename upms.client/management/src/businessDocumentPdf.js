@@ -82,11 +82,11 @@ export function createBusinessDocumentPdf(s,{logo,signature,signatureRatio=1215/
  paragraph(s.remarks);paragraph(s.notes);
  if(!bill){if(y+23>bodyBottom)next();y+=3;paragraph('THANK YOU FOR YOUR BUSINESS!',{size:11.5,bold:true,center:true,gap:4});paragraph('IF YOU HAVE ANY QUERIES REGARDING THIS QUOTATION, FEEL FREE TO CONTACT.',{size:9.5,bold:true,center:true});}
  if(bill){
-  // Use the reserved space beside the signature without changing bill pagination.
-  doc.setTextColor(...charcoal).setFont('helvetica','bold').setFontSize(10.5).text('THANK YOU FOR YOUR BUSINESS!',74,242,{align:'center'});
-  doc.setFontSize(9);const closing=['IF YOU HAVE ANY QUERIES REGARDING THIS QUOTATION,','FEEL FREE TO CONTACT.'];doc.text(closing,74,249,{align:'center',lineHeightFactor:1.25});
+  // Center the Bill closing above its smaller signature in the reserved final-page space.
+  doc.setTextColor(...charcoal).setFont('helvetica','bold').setFontSize(10.5).text('THANK YOU FOR YOUR BUSINESS!',105,233,{align:'center'});
+  doc.setFontSize(9).text('IF YOU HAVE ANY QUERIES REGARDING THIS BILL, FEEL FREE TO CONTACT.',105,240,{align:'center'});
  }
- const signatureWidth=43,signatureHeight=signatureWidth/signatureRatio,signatureTop=235,signatureX=right-signatureWidth-4;
+ const signatureWidth=bill?28:43,signatureHeight=signatureWidth/signatureRatio,signatureTop=bill?245:235,signatureX=right-signatureWidth-4;
  if(signature)doc.addImage(signature,'PNG',signatureX,signatureTop,signatureWidth,signatureHeight);
  doc.setDrawColor(...rule).setLineWidth(.25).line(signatureX,258,right-4,258);doc.setTextColor(...charcoal).setFont('helvetica','bold').setFontSize(10.5).text('Authorized By',signatureX+signatureWidth/2,264,{align:'center'});
  const pages=doc.getNumberOfPages();

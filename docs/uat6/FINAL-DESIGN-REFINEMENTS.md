@@ -51,6 +51,8 @@ Added the requested thank-you and contact sentences to Bill PDFs, retaining the 
 
 Staging package SHA-256: `183900c7c1a6617e4d2e0abeba8bb243681356380ddd74d755b77121c7daf1e8`. This presentation-only follow-up does not change document snapshots, calculations or posting logic.
 
+The subsequent owner refinement changes only the Bill closing to `THIS BILL`, centers both sentences across the page, and reduces the Bill signature width from 43 mm to 28 mm while preserving its proportions. The quotation wording, signature and layout remain unchanged. Downloaded 1-page and 5-page Bill reprints were visually checked for alignment, legibility and separation from the signature/footer; pagination and totals remain unchanged. All 7 renderer tests, ESLint and the management build passed. Samples are in `UPMS-UAT6-bill-centered` outside Git. Package SHA-256: `d1f9a9cae603c5f6f2560fa64a6784a4dc5fc24a94e55060b7ffb1e0b0e85112`.
+
 Please review the sample matrix at actual print size, especially the Bill total panel, optional zero values, GST NOTE, signature and footer. Owner visual approval is pending; production readiness is not declared.
 
 The previous compatible UAT-6 release, index/routing and private evidence remain retained for rollback. Restoring its presentation does not delete new optional fields or rewrite snapshots. Retain the compatible 51-table backend and all guards; do not point the old 47-table-only backend at the extended database or run a destructive down migration.
