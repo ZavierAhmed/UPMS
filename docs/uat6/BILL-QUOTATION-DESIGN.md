@@ -1,5 +1,7 @@
 # Bill and Quotation PDF design correction
 
+This records the first correction. The subsequent design, dynamic-column and GST NOTE refinements are documented in [FINAL-DESIGN-REFINEMENTS.md](FINAL-DESIGN-REFINEMENTS.md).
+
 Deployed to staging only at https://app.unique-plastic.com/management. This is a follow-up to the initial UAT-6 release; owner visual acceptance remains pending. No new screenshot attachment was available in this message, so the detailed written specification and previously supplied Bill/Quotation references were used.
 
 ## Changes

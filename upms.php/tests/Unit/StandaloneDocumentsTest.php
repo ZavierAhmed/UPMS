@@ -32,4 +32,9 @@ final class StandaloneDocumentsTest extends TestCase
     {
         $input=$this->input(true);$input->additionalEntries[0]->amount='-1000';$this->expectException(ApiError::class);StandaloneDocuments::input($input,$this->item(...));
     }
+    public function test_bill_optional_metadata_preserves_zero_and_does_not_change_amounts():void
+    {
+        $input=$this->input(true);$before=StandaloneDocuments::input($input,$this->item(...));$input->lines[0]->size='500 ml';$input->lines[0]->minimumQuantity='0';$after=StandaloneDocuments::input($input,$this->item(...));
+        $this->assertSame('0',$after['lines'][0]['minimumQuantity']);$this->assertSame('500 ml',$after['lines'][0]['size']);$this->assertSame($before['total'],$after['total']);$this->assertSame($before['lines'][0]['amount'],$after['lines'][0]['amount']);$this->assertSame($before['additionalEntries'],$after['additionalEntries']);
+    }
 }
