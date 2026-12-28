@@ -8,9 +8,21 @@ final class StandaloneDocumentsTest extends TestCase
 {
     private function input(bool $gst,string $kind='BILL'):object {return(object)['kind'=>$kind,'date'=>'2026-01-15','recipient'=>'Manual recipient','address'=>'Manual address','gstIncluded'=>$gst,'lines'=>[(object)['itemId'=>'1','description'=>'Custom description','quantity'=>'3','rate'=>'12.25']],'additionalEntries'=>[(object)['description'=>'Previous balance','amount'=>'100.01']]];}
     private function item(string $id):array{return['id'=>$id,'active'=>true,'description'=>'Original item name','code'=>'ITEM1','version'=>3,'selling_price'=>'999.00'];}
-    public function test_gst_is_wording_only_and_item_prices_are_never_used_as_entered_prices():void
+    public function test_bill_gst_uses_rounded_inclusive_rate_without_taxing_previous_balances():void
     {
-        $a=StandaloneDocuments::input($this->input(true),$this->item(...));$b=StandaloneDocuments::input($this->input(false),$this->item(...));$this->assertSame('136.76',$a['total']);$this->assertSame($a['total'],$b['total']);$this->assertSame($a['lines'],$b['lines']);$this->assertSame('Including GST',$a['gstLabel']);$this->assertSame('Excluding GST',$b['gstLabel']);$this->assertSame('12.25',$a['lines'][0]['rate']);$this->assertSame('Original item name',$a['lines'][0]['itemName']);
+        $a=StandaloneDocuments::input($this->input(true),$this->item(...));$b=StandaloneDocuments::input($this->input(false),$this->item(...));
+        $this->assertSame(2,$a['version']);$this->assertSame('143.39',$a['total']);$this->assertSame('136.76',$b['total']);
+        $this->assertSame('14.46',$a['lines'][0]['gstRate']);$this->assertSame('43.38',$a['lines'][0]['amount']);$this->assertSame('36.75',$b['lines'][0]['amount']);$this->assertArrayNotHasKey('gstRate',$b['lines'][0]);
+        $this->assertSame($a['additionalEntries'],$b['additionalEntries']);$this->assertSame('100.01',$a['additionalEntries'][0]['amount']);$this->assertSame('Including GST',$a['gstLabel']);$this->assertSame('Excluding GST',$b['gstLabel']);$this->assertSame('12.25',$a['lines'][0]['rate']);$this->assertSame('Original item name',$a['lines'][0]['itemName']);
+    }
+    public function test_bill_gst_rounding_zero_and_amount_overflow():void
+    {
+        foreach(['0.00'=>'0.00','0.01'=>'0.01','0.03'=>'0.04','0.25'=>'0.30','100.00'=>'118.00']as$rate=>$expected){$input=$this->input(true);$input->lines[0]->rate=$rate;$r=StandaloneDocuments::input($input,$this->item(...));$this->assertSame($expected,$r['lines'][0]['gstRate']);}
+        $input=$this->input(true);$input->lines[0]->rate='9999999999999.99';$input->lines[0]->quantity='999999999999999';$this->expectException(ApiError::class);StandaloneDocuments::input($input,$this->item(...));
+    }
+    public function test_client_cannot_supply_a_calculated_gst_rate():void
+    {
+        $input=$this->input(true);$input->lines[0]->gstRate='0.00';$this->expectException(ApiError::class);StandaloneDocuments::input($input,$this->item(...));
     }
     public function test_quotation_is_rate_only_and_has_no_accounting_total():void
     {

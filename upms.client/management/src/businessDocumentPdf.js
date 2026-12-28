@@ -15,7 +15,8 @@ export function businessDocumentColumns(snapshot){
  const bill=snapshot.kind==='BILL';
  const definitions=[{key:'number',title:'S. NO.',weight:14,align:'center'},{key:'description',title:'DESCRIPTION',weight:82},
   {key:'size',title:'SIZE',weight:26,optional:true,align:'center'},{key:'minimumQuantity',title:'MIN QTY',weight:28,optional:true,align:'center'},
-  ...(bill?[{key:'quantity',title:'QUANTITY',weight:24,align:'right'}]:[]),{key:'rate',title:bill?'RATE':'UNIT PRICE',weight:30,align:'right'},
+  ...(bill?[{key:'quantity',title:'QUANTITY',weight:snapshot.version===2&&snapshot.gstIncluded?30:24,align:'right'}]:[]),{key:'rate',title:bill?'RATE':'UNIT PRICE',weight:30,align:'right'},
+  ...(bill&&snapshot.version===2&&snapshot.gstIncluded?[{key:'gstRate',title:'GST (18%)',weight:30,align:'right'}]:[]),
   ...(bill?[{key:'amount',title:'AMOUNT',weight:34,align:'right'}]:[])];
  const columns=definitions.filter(c=>!c.optional||snapshot.lines.some(l=>hasDocumentValue(l[c.key]))),weight=columns.slice(1).reduce((n,c)=>n+c.weight,0);
  return columns.map((c,i)=>({...c,width:i===0?14:168*c.weight/weight}));

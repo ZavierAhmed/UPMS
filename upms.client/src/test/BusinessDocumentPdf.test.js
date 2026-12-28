@@ -1,6 +1,17 @@
 import {it,expect} from 'vitest';
 import {createBusinessDocumentPdf,businessDocumentFilename,businessDate,quotationIntroduction,businessDocumentColumns,hasDocumentValue} from '../../management/src/businessDocumentPdf.js';
+import {billUnitRate} from '../../management/src/billGst.js';
 const quote={kind:'QUOTATION',date:'2026-12-27',recipient:'Ahmed Autos',address:'Karachi',introduction:quotationIntroduction,gstIncluded:false,gstLabel:'Excluding GST',lines:[{description:'Bottle',rate:'12.25',size:'500 ml',minimumQuantity:'1,000 pcs'}]};
+it('shows the saved GST-inclusive rate only on new checked Bills and preserves archived values',()=>{
+ const s={...quote,kind:'BILL',version:2,gstIncluded:true,lines:[{description:'Bottle',quantity:'3',rate:'12.25',gstRate:'14.46',amount:'43.38'}],total:'143.39',additionalEntries:[{description:'Previous balance',amount:'100.01'}]},before=JSON.stringify(s);
+ expect(businessDocumentColumns(s).map(c=>c.key)).toContain('gstRate');expect(businessDocumentColumns(s).reduce((n,c)=>n+c.width,0)).toBeCloseTo(182,8);
+ const pdf=createBusinessDocumentPdf(s).output();for(const text of ['GST \\(18%\\)','14.46','43.38','143.39','100.01'])expect(pdf).toContain(text);expect(JSON.stringify(s)).toBe(before);
+ for(const other of [{...s,version:1},{...s,gstIncluded:false},{...s,kind:'QUOTATION'}])expect(businessDocumentColumns(other).map(c=>c.key)).not.toContain('gstRate');
+});
+it('previews the same exact rounded inclusive unit rate as the server',()=>{
+ for(const [rate,included]of [[0n,0n],[1n,1n],[3n,4n],[25n,30n],[1225n,1446n],[10000n,11800n]]){expect(billUnitRate(rate,true)).toBe(included);expect(billUnitRate(rate,false)).toBe(rate);}
+ expect(billUnitRate(1225n,true)*3n+10001n).toBe(14339n);
+});
 it('uses portrait A4, dedicated business headings, DD-MM-YYYY and recipient filenames',()=>{
  const doc=createBusinessDocumentPdf(quote),pdf=doc.output();
  expect(doc.internal.pageSize.getWidth()).toBeCloseTo(210,0);expect(doc.internal.pageSize.getHeight()).toBeCloseTo(297,0);
