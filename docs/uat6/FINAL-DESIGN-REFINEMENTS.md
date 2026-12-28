@@ -45,6 +45,12 @@ Private review pack: `C:\Users\zasah\Documents\ChatGPT\UPMS\UPMS-UAT6-final-refi
 
 ## Approval and rollback
 
+### Bill closing text follow-up
+
+Added the requested thank-you and contact sentences to Bill PDFs, retaining the exact word `QUOTATION` supplied by the owner. The closing sits beside the bottom signature on the final page. Short (1 page) and long (5 pages) downloaded reprints were rendered and visually checked: no overlap, unchanged totals and pagination. All 7 renderer tests, ESLint and the management build passed. Review samples are in `UPMS-UAT6-bill-closing` outside Git.
+
+Staging package SHA-256: `183900c7c1a6617e4d2e0abeba8bb243681356380ddd74d755b77121c7daf1e8`. This presentation-only follow-up does not change document snapshots, calculations or posting logic.
+
 Please review the sample matrix at actual print size, especially the Bill total panel, optional zero values, GST NOTE, signature and footer. Owner visual approval is pending; production readiness is not declared.
 
 The previous compatible UAT-6 release, index/routing and private evidence remain retained for rollback. Restoring its presentation does not delete new optional fields or rewrite snapshots. Retain the compatible 51-table backend and all guards; do not point the old 47-table-only backend at the extended database or run a destructive down migration.
