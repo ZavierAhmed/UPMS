@@ -1,0 +1,21 @@
+import {it,expect} from 'vitest';
+import {createBusinessDocumentPdf,businessDocumentFilename,businessDate,quotationIntroduction} from '../../management/src/businessDocumentPdf.js';
+const quote={kind:'QUOTATION',date:'2026-12-27',recipient:'Ahmed Autos',address:'Karachi',introduction:quotationIntroduction,gstIncluded:false,gstLabel:'Excluding GST',lines:[{description:'Bottle',rate:'12.25',size:'500 ml',minimumQuantity:'1,000 pcs'}]};
+it('uses portrait A4, dedicated business headings, DD-MM-YYYY and recipient filenames',()=>{
+ const doc=createBusinessDocumentPdf(quote),pdf=doc.output();
+ expect(doc.internal.pageSize.getWidth()).toBeCloseTo(210,0);expect(doc.internal.pageSize.getHeight()).toBeCloseTo(297,0);
+ for(const value of ['UNIQUE PLASTIC INDUSTRY','QUOTATION','27-12-2026','SIZE','MIN QTY','UNIT PRICE','500 ml','1,000 pcs','EXCLUSIVE OF G.S.T.','THANK YOU FOR YOUR BUSINESS!','Authorized By'])expect(pdf).toContain(value);
+ expect(businessDocumentFilename(quote)).toBe('Ahmed Autos Quotation.pdf');expect(businessDate(quote.date)).toBe('27-12-2026');
+});
+it('reprints legacy quotation data without inventing size or minimum quantity',()=>{
+ const legacy={...quote,lines:[{description:'Original bottle',rate:'9.99'}]},before=JSON.stringify(legacy);const doc=createBusinessDocumentPdf(legacy);
+ expect(doc.output()).toContain('Original bottle');expect(doc.output()).toContain('9.99');expect(JSON.stringify(legacy)).toBe(before);
+});
+it('paginates a long bill without changing prices, quantities or previous balances',()=>{
+ const bill={...quote,kind:'BILL',lines:Array.from({length:48},(_,i)=>({description:'Bottle design '+(i+1),quantity:'3',rate:'12.25',amount:'36.75'})),additionalEntries:[{description:'Previous balance',amount:'100.01'}],total:'1864.01'},before=JSON.stringify(bill),doc=createBusinessDocumentPdf(bill);
+ expect(doc.getNumberOfPages()).toBeGreaterThan(2);for(const value of ['Bottle design 48','Previous balance','100.01','1864.01'])expect(doc.output()).toContain(value);expect(JSON.stringify(bill)).toBe(before);expect(businessDocumentFilename(bill)).toBe('Ahmed Autos Bill.pdf');
+});
+it('keeps GST as wording only and sanitizes filenames without changing the recipient',()=>{
+ const included={...quote,gstIncluded:true,gstLabel:'Including GST'},pdf=createBusinessDocumentPdf(included).output();expect(pdf).toContain('INCLUSIVE OF G.S.T.');expect(included.lines).toBe(quote.lines);
+ expect(businessDocumentFilename({...quote,recipient:'../Ahmed / Autos:*'})).toBe('Ahmed Autos Quotation.pdf');
+});

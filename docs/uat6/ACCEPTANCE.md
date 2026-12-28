@@ -1,5 +1,7 @@
 # UAT-6 staging acceptance record
 
+This records the initial UAT-6 acceptance baseline. The subsequent staging Bill/Quotation PDF correction and current release are documented in [BILL-QUOTATION-DESIGN.md](BILL-QUOTATION-DESIGN.md).
+
 UAT-6 is deployed to [the staging workspace](https://app.unique-plastic.com/management) for owner acceptance. Production readiness is **not** declared. The branch is `feature/upms-uat6-client-feedback`; it includes the accepted identity repair commit `a7d19f6` and the feature implementation recorded in this branch's history.
 
 ## Staging identity and original login failure

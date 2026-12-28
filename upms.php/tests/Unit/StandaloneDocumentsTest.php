@@ -20,6 +20,14 @@ final class StandaloneDocumentsTest extends TestCase
     {
         $input=$this->input(true);$input->partyId='1';$this->expectException(ApiError::class);StandaloneDocuments::input($input,$this->item(...));
     }
+    public function test_quotation_optional_size_and_minimum_quantity_are_snapshot_text_only():void
+    {
+        $input=$this->input(false,'QUOTATION');unset($input->additionalEntries,$input->lines[0]->quantity);
+        $input->lines[0]->size='500 ml';$input->lines[0]->minimumQuantity='1,000 pieces';
+        $a=StandaloneDocuments::input($input,$this->item(...));$input->gstIncluded=true;$b=StandaloneDocuments::input($input,$this->item(...));
+        $this->assertSame('500 ml',$a['lines'][0]['size']);$this->assertSame('1,000 pieces',$a['lines'][0]['minimumQuantity']);$this->assertSame($a['lines'],$b['lines']);$this->assertNull($b['total']);
+        unset($input->lines[0]->size,$input->lines[0]->minimumQuantity);$legacy=StandaloneDocuments::input($input,$this->item(...));$this->assertSame('',$legacy['lines'][0]['size']);$this->assertSame('',$legacy['lines'][0]['minimumQuantity']);
+    }
     public function test_negative_total_is_rejected_without_rounding():void
     {
         $input=$this->input(true);$input->additionalEntries[0]->amount='-1000';$this->expectException(ApiError::class);StandaloneDocuments::input($input,$this->item(...));

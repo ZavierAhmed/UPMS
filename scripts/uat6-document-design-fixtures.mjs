@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {randomUUID,createHash} from 'node:crypto';
+import mysql from 'mysql2/promise';
+import {phpBridge} from './uath1-preview.mjs';
+import {verifyUatEngine} from './php-7-5-engine-guard.mjs';
+await verifyUatEngine();const f=JSON.parse(await readFile('tmp/php-runtime/uat6-current.json','utf8')),engine=JSON.parse(await readFile('tmp/php-runtime/php2-engine.json','utf8')),login=JSON.parse(await readFile(f.binding.directory+'/owner-login.json','utf8'));
+const db=await mysql.createConnection({host:'127.0.0.1',port:3330,database:f.binding.schema,user:'php2_test_admin',password:engine.password,dateStrings:true,supportBigNumbers:true,bigNumberStrings:true});
+const hashes=async tables=>Object.fromEntries(await Promise.all(tables.map(async table=>[table,createHash('sha256').update(JSON.stringify((await db.query('SELECT * FROM `'+table+'` ORDER BY 1'))[0])).digest('hex')])));
+const protectedTables=['v1_items','v1_stock','v1_documents','v1_lines','v1_stock_journal','v1_party_journal','money_batches','money_movements'],before=await hashes(protectedTables),[history]=await db.query('SELECT id,snapshot_hash,snapshot FROM uat6_documents ORDER BY id');
+let cookies={},csrf='';async function call(method,path,body){const r=await phpBridge(f.envPath,{method,path:'/api/v1/management'+path,cookies,headers:method==='GET'?{}:{origin:'https://app.unique-plastic.test','x-csrf-token':csrf,'idempotency-key':randomUUID()},raw:method==='GET'?null:JSON.stringify(body)});const data=JSON.parse(r.raw);Object.assign(cookies,r.cookies);if(data.csrfToken)csrf=data.csrfToken;assert.ok([200,201].includes(r.status),path+' '+JSON.stringify(data));return data;}
+try{
+ await call('GET','/session/csrf');await call('POST','/session/login',login);delete login.password;const [items]=await db.query('SELECT id FROM v1_items WHERE active=1 ORDER BY id LIMIT 1');const itemId=String(items[0].id),samples=[];
+ const introduction='WITH ALL DUE RESPECT UNIQUE PLASTIC INDUSTRIES WOULD LIKE TO STEER YOUR ATTENTION TOWARDS OUR PRODUCT PRICES OF THE GOODS THAT WE MANUFACTURE. YOU WILL FIND THE PRICING TABLE BELOW WELL EXPLANATORY.';
+ for(const kind of ['BILL','QUOTATION'])for(const long of [false,true]){
+  const input={kind,date:'2026-12-26',recipient:long?'Ahmed Autos Long':'Ahmed Autos',address:'Plot 24, Industrial Area\nKarachi, Pakistan',gstIncluded:long,introduction,remarks:kind==='BILL'?'Payment terms: as mutually agreed.':'',notes:kind==='QUOTATION'?'Delivery schedule and packing can be confirmed when placing an order.':'',lines:Array.from({length:long?42:3},(_,i)=>({itemId,description:(i===0?'Heavy duty lubricant bottle':'Plastic bottle design '+(i+1))+(long?' - retained custom description for pagination verification':''),rate:(12+i)+'.25',...(kind==='BILL'?{quantity:'3'}:{size:['250 ml','500 ml','1 litre'][i%3],minimumQuantity:'1,000 pcs'})})),...(kind==='BILL'?{additionalEntries:[{description:'Previous balance',amount:'100.01'}]}:{})};
+  const created=await call('POST','/simple-v1/uat6/documents',input),saved=(await call('GET','/simple-v1/uat6/documents/'+created.id)).snapshot;
+  assert.equal(saved.lines[0].rate,'12.25');if(kind==='QUOTATION'){assert.equal(saved.lines[0].size,'250 ml');assert.equal(saved.lines[0].minimumQuantity,'1,000 pcs');assert.equal(saved.total,null);}else assert.equal(saved.additionalEntries[0].amount,'100.01');samples.push({kind,long,id:created.id,reference:created.reference,snapshot:saved});
+ }
+ assert.deepEqual(await hashes(protectedTables),before);for(const old of history){const[[current]]=await db.query('SELECT snapshot_hash,snapshot FROM uat6_documents WHERE id=?',[old.id]);assert.equal(current.snapshot_hash,old.snapshot_hash);assert.equal(current.snapshot,old.snapshot);}
+ await mkdir('tmp/uat6/document-design',{recursive:true});await writeFile('tmp/uat6/document-design/samples-private.json',JSON.stringify(samples,null,2));await writeFile('tmp/uat6/document-design/integrity.json',JSON.stringify({passed:true,sampleDocuments:4,allProtectedTableHashesUnchanged:true,existingSnapshotsUnchanged:history.length,quoteMetadataRetained:true,pricesAndPreviousBalancesRetained:true,productionContacted:false},null,2));console.log(JSON.stringify({passed:true,sampleDocuments:4,financialAndInventoryUnchanged:true,existingSnapshotsUnchanged:history.length}));
+}finally{await db.end();}
