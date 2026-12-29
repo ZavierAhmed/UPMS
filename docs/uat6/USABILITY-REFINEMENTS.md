@@ -1,0 +1,20 @@
+# Document entry, account summary and action spacing
+
+Bill and Quotation creation now accepts typed item descriptions without an inventory selector or item ID. Description remains required. The backend supports these manual lines without reading or creating an inventory master; older clients that submit an item ID retain the existing ID and active-item validation. Saved historical snapshots are not rewritten. Bill GST calculations, original rates, optional size/minimum quantity, prior balances, signatures, filenames and quotation wording remain intact.
+
+Account Summary now displays and exports only `Money account` and `In Hand-PKR`. The latter is the saved-movement closing position for the selected end date. Accounts without an explicit verified opening as of that date are excluded from both rows and totals, including direct account-filter requests. No verified rows produces an empty report and unavailable total, rather than an assumed zero. Existing opening and movement fields remain in the read API for compatibility. Reconciliation remains mandatory before any summary is returned. Verified cheque custody remains explicitly described as non-spendable.
+
+The sidebar labels this workspace `Account Summary` and places it immediately below Money Accounts, preserving existing permission filtering. Internal transfer, external-source recording and reversal actions are now above the account cards. The Add Money Account and Back actions share a header toolbar; operation enablement, role checks, verification and posting controls are unchanged.
+
+Shared screen styles group heading actions at the right on desktop, remove conflicting button margins inside toolbars, and wrap actions with explicit gaps on narrow screens. Table action buttons also receive a consistent gap. These rules are scoped to management screens and do not change print layouts or the public website.
+
+## Verification
+
+- 358 frontend tests passed, including manual document saves, two-column export, unverified-account filtering and operation ordering. The focused set passed 25 tests. ESLint and the management build passed.
+- 160 PHP unit tests passed (1,753 assertions). Manual descriptions require no item lookup; blank descriptions are rejected.
+- 54 backend feature/security tests passed (552 assertions). The local reference contract's two date-dependent overview fields were refreshed through the original Node application's normal authenticated flow after its stored day became stale; all other reference fields were asserted unchanged. No business records or product code were changed for that refresh.
+- Isolated API integration saved a Bill and Quotation without item links, checked the exact GST total, idempotency, blank-description validation and CSRF rejection, and verified summary balances against all four verified fixture accounts. A date before all openings returned no rows and no assumed zero. Existing 21 document snapshots and hashes of nine protected financial, inventory and account tables were unchanged; reconciliation matched.
+- Browser review confirmed sidebar order, selector-free Bill/Quotation forms, the two-column summary and exports, desktop header grouping, and mobile action wrapping at 390 × 844. The mobile document had no horizontal overflow; action buttons retained 44-pixel height and 12-pixel vertical gaps. The viewport was reset after review.
+- Downloaded manual Bill/Quotation PDFs and Account Summary PDF/Excel were checked. All PDFs rendered as one page without overlap; summary exports have the same two columns. Review files are private local artifacts in `C:\Users\zasah\Documents\ChatGPT\UPMS\UPMS-UAT6-usability`.
+
+Deployment uses the existing staging-only guarded refresh with a verified authenticated encrypted backup. There is no schema migration, financial posting change, authorization renewal, production deployment or public-site modification. Private assets, credentials, backups and signature-bearing PDFs remain outside Git and the release archive. Staging deployment and HTTPS verification receipts accompany the local review pack.

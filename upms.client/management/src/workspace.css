@@ -27,6 +27,20 @@
  .simple-v1 :is(.action-toolbar,.directory-filters,.report-selector,.tools){gap:12px;flex-wrap:wrap}
  .simple-v1 .directory-filters{padding:16px;background:#f6f3ed;border:1px solid #e1dbd1;border-radius:10px}
  .simple-v1 .action-button{min-height:44px;line-height:1.4;padding:10px 15px;border-radius:8px;white-space:normal}
+ /* Keep heading actions together instead of distributing each button across the page. */
+ .simple-v1.management :is(.workflow-heading,.money-heading){display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px;margin-bottom:24px}
+ .simple-v1.management :is(.workflow-heading,.money-heading)>div:first-child{flex:1 1 260px;min-width:0;margin-right:auto}
+ .simple-v1.management :is(.workflow-heading,.money-heading)>div:first-child :is(h1,p:last-child){margin-bottom:0}
+ .simple-v1.management :is(.workflow-heading,.money-heading)>.action-button{flex:0 1 auto;width:auto;min-width:0;margin:0}
+ .simple-v1.management :is(.workflow-heading,.money-heading)>.action-toolbar{display:flex;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:12px;margin:0;padding:0}
+ .simple-v1.management :is(.action-toolbar,.money-actions,.money-filters,.tools)>button{margin:0;flex:0 1 auto}
+ .simple-v1.management .business-table td:has(>button){gap:8px}
+ @media(max-width:700px){
+  .simple-v1.management :is(.workflow-heading,.money-heading)>div:first-child{flex-basis:100%}
+  .simple-v1.management :is(.workflow-heading,.money-heading)>.action-toolbar{flex:1 1 100%;justify-content:flex-start}
+  .simple-v1.management :is(.workflow-heading,.money-heading)>.action-button{flex:1 1 180px}
+  .simple-v1.management :is(.workflow-heading,.money-heading)>.action-toolbar>button{flex:1 1 160px;min-width:0}
+ }
  .simple-v1 .action-primary,.simple-v1 .action-create{background:#f58220;color:#252a30;border-color:#d56b0b;font-weight:750}
  .simple-v1.management .cheque-workspace .v1-form{gap:24px}
  .simple-v1.management .cheque-workspace .v1-form fieldset{margin:0}

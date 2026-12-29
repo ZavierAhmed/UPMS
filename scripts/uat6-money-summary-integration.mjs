@@ -9,7 +9,7 @@ async function ok(method,path,body){const r=await phpBridge(fixture.envPath,{met
 try{
  await ok('GET','/session/csrf');await ok('POST','/session/login',login);delete login.password;
  const base='/simple-v1',money=await ok('GET',base+'/money'),bank=money.accounts.find(a=>a.type==='BANK'),cash=money.accounts.find(a=>a.type==='CASH_HOLDER');
- assert.equal((await ok('GET',base+'/money-summary')).verified,false);checks.push('Unverified accounts produce unknown overall totals rather than zero');
+ const initial=await ok('GET',base+'/money-summary');assert.deepEqual(initial.records.map(a=>a.id).sort(),money.accounts.filter(a=>a.verified).map(a=>a.id).sort());assert.ok(initial.records.every(a=>a.verified));if(!initial.records.length)assert.equal(initial.totals.closing,null);checks.push('Unverified accounts are excluded from summary rows and totals; an empty summary does not imply zero');
  for(const a of money.accounts.filter(a=>!a.verified))await ok('POST',base+'/money/openings',{date:'2026-01-01',reason:'Synthetic summary opening acceptance',approved:true,accountId:a.id,amount:a.id===cash.id?'100.00':'0.00',reference:'UAT6-SUMMARY-OPEN-'+a.id});
  const transfer=await ok('POST',base+'/money/transfers',{date:'2026-01-11',reason:'Synthetic internal transfer',approved:true,fromAccountId:cash.id,toAccountId:bank.id,amount:'40.00',reference:'UAT6-INTERNAL-TRANSFER'});
  await ok('POST',base+'/money/reversals',{date:'2026-01-12',reason:'Synthetic transfer reversal',approved:true,batchId:transfer.id});

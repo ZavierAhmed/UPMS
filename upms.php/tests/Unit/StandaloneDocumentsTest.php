@@ -8,6 +8,16 @@ final class StandaloneDocumentsTest extends TestCase
 {
     private function input(bool $gst,string $kind='BILL'):object {return(object)['kind'=>$kind,'date'=>'2026-01-15','recipient'=>'Manual recipient','address'=>'Manual address','gstIncluded'=>$gst,'lines'=>[(object)['itemId'=>'1','description'=>'Custom description','quantity'=>'3','rate'=>'12.25']],'additionalEntries'=>[(object)['description'=>'Previous balance','amount'=>'100.01']]];}
     private function item(string $id):array{return['id'=>$id,'active'=>true,'description'=>'Original item name','code'=>'ITEM1','version'=>3,'selling_price'=>'999.00'];}
+    public function test_typed_bill_and_quotation_lines_need_no_inventory_item():void
+    {
+        foreach(['BILL','QUOTATION']as$kind){$input=$this->input(true,$kind);unset($input->lines[0]->itemId);if($kind==='QUOTATION')unset($input->additionalEntries,$input->lines[0]->quantity);
+            $r=StandaloneDocuments::input($input,function(){self::fail('Manual documents must not look up an inventory item.');});
+            $this->assertSame('Custom description',$r['lines'][0]['description']);$this->assertSame('12.25',$r['lines'][0]['rate']);$this->assertArrayNotHasKey('itemId',$r['lines'][0]);$this->assertArrayNotHasKey('itemSnapshot',$r['lines'][0]);$this->assertSame($kind==='BILL'?'143.39':null,$r['total']);}
+    }
+    public function test_manual_description_is_required_without_an_item():void
+    {
+        $input=$this->input(false);unset($input->lines[0]->itemId);$input->lines[0]->description=' ';$this->expectException(ApiError::class);StandaloneDocuments::input($input,$this->item(...));
+    }
     public function test_bill_gst_uses_rounded_inclusive_rate_without_taxing_previous_balances():void
     {
         $a=StandaloneDocuments::input($this->input(true),$this->item(...));$b=StandaloneDocuments::input($this->input(false),$this->item(...));
