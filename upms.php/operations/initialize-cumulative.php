@@ -61,7 +61,7 @@ try {
         $passwords
     );
     $evidence = CumulativeProduction::complete($connections['installer'],$connections['definer'],
-        $scope,$approval['receiptFile'],$scope['accounts']);
+        $scope,$approval['receiptFile'],$scope['accounts'],$uat6Production ? $approval : null);
     CleanInitialization::privateReceipt($approval['receiptFile'].'.ready',$evidence);
     $result['state'] = CumulativeProduction::READY;
     $result['productionStartupEnabled'] = true;

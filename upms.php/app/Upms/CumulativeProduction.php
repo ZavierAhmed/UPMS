@@ -40,7 +40,7 @@ final class CumulativeProduction
     }
 
     public static function complete(PDO $installer, PDO $definer, array $scope, string $journal,
-        array $accounts): array
+        array $accounts, ?array $cleanProduction = null): array
     {
         if (PHP_SAPI !== 'cli') {
             throw new RuntimeException('CUMULATIVE_PRIVATE_OPERATION_REQUIRED');
@@ -94,6 +94,29 @@ final class CumulativeProduction
                 $installer->prepare('UPDATE v1_control SET operator_id=? WHERE id=1 AND state=\'PENDING\'')
                     ->execute([$record['users']['admin']]);
                 $installer->prepare('UPDATE upms_production_migrations SET state=? WHERE id=1')->execute([self::READY]);
+            }
+            if ($cleanProduction !== null) {
+                Uat6Release::verifyProduction($cleanProduction);
+                $private = $cleanProduction['privateRoot'];
+                $key = $private.'/money-account-signing.key';
+                $evidence = $private.'/money-account-creation.json';
+                if ($row['state'] === CumulativeInitialization::STATE) {
+                    if (!file_exists($key)) {
+                        $handle = fopen($key, 'xb');
+                        if (!$handle || !chmod($key, 0600) || fwrite($handle, random_bytes(32)) !== 32 || !fclose($handle)) {
+                            throw new RuntimeException('UAT6_ACCOUNT_SIGNING_KEY_CREATION_FAILED');
+                        }
+                    }
+                    if (is_link($key) || (fileperms($key) & 0077)) {
+                        throw new RuntimeException('UAT6_ACCOUNT_SIGNING_KEY_PATH_REJECTED');
+                    }
+                    CleanInitialization::privateReceipt($evidence, SharedMoneyAccountCreation::attest($installer, $accounts['runtime'], $key));
+                }
+                config([
+                    'upms.production_profile' => null,
+                    'upms.money_account_creation_evidence' => $evidence,
+                    'upms.money_account_creation_evidence_sha256' => hash_file('sha256', $evidence),
+                ]);
             }
             self::features($installer, $scope['reference']);
             $installer->commit();
