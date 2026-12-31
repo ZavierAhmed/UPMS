@@ -58,10 +58,28 @@ final class Uat6Schema
         if(count($rows)!==count($rules))throw new \RuntimeException('UAT6_GUARD_SET_REJECTED');
         foreach($rows as$r){$e=$rules[$r['TRIGGER_NAME']]??null;if(!$e||$e['table']!==$r['EVENT_OBJECT_TABLE']||$e['event']!==$r['EVENT_MANIPULATION']||$e['body']!==$r['ACTION_STATEMENT']||$r['ACTION_TIMING']!=='BEFORE'||$r['DEFINER']!==$definer->query('SELECT CURRENT_USER()')->fetchColumn())throw new \RuntimeException('UAT6_GUARD_DEFINITION_REJECTED');}
     }
-    public static function migrate(PDO $installer,PDO $definer,string $runtime,string $action):array
+    public static function migrate(PDO $installer,PDO $definer,string $runtime,string $action,?array $production = null):array
     {
         $schema=(string)$installer->query('SELECT DATABASE()')->fetchColumn();
-        if(PHP_SAPI!=='cli'||!preg_match('/^(?:upms_test_php_money_[0-9]+(?:_restore)?|upms_stage_[56])$/D',$schema)||!in_array($action,['up','down'],true))throw new \RuntimeException('UAT6_MIGRATION_SCOPE_REJECTED');
+        if(PHP_SAPI!=='cli'||!in_array($action,['up','down'],true))throw new \RuntimeException('UAT6_MIGRATION_SCOPE_REJECTED');
+        if ($schema === Uat6Release::PRODUCTION_SCHEMA) {
+            if ($action !== 'up' || $production === null || self::enabled()) {
+                throw new \RuntimeException('UAT6_PRODUCTION_MIGRATION_SCOPE_REJECTED');
+            }
+            Uat6Release::verifyProduction($production);
+            $proof = CumulativeProduction::privateEvidence($production, 'cumulativeEvidence');
+            if ($runtime.'@localhost' !== $proof['accounts']['runtime']
+                || ($production['account'] ?? null) !== $proof['accounts']['runtime']
+                || CleanInitialization::target($installer) !== $proof['targetHash']
+                || CleanInitialization::target($definer) !== $proof['targetHash']
+                || $installer->query('SELECT state FROM upms_production_migrations WHERE id=1')->fetchColumn() !== CumulativeProduction::READY
+                || !MoneyAccountCreation::enabled() || !SharedMoneyAccountCreation::enabled()) {
+                throw new \RuntimeException('UAT6_PRODUCTION_BASE_REJECTED');
+            }
+            CumulativeInitialization::verifyInstalled($installer, $definer, $proof['accounts']);
+        } elseif ($production !== null || !preg_match('/^(?:upms_test_php_money_[0-9]+(?:_restore)?|upms_stage_[56])$/D',$schema)) {
+            throw new \RuntimeException('UAT6_MIGRATION_SCOPE_REJECTED');
+        }
         if($definer->query('SELECT DATABASE()')->fetchColumn()!==$schema)throw new \RuntimeException('UAT6_DEFINER_SCOPE_REJECTED');
         if($action==='down'){
             if($installer->query("SELECT COUNT(*) FROM v1_documents WHERE kind IN('STOCK_SCRAP','CLIENT_CHEQUE_RETURN','VENDOR_CHEQUE_RETURN') OR JSON_UNQUOTE(JSON_EXTRACT(payload,'$.vendorChequeVersion'))='uat6-v1'")->fetchColumn())throw new \RuntimeException('UAT6_DOWN_REQUIRES_NO_EXTENSION_POSTINGS');

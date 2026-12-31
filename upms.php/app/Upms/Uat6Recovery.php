@@ -69,7 +69,14 @@ final class Uat6Recovery
         $name=(string)$installer->query('SELECT DATABASE()')->fetchColumn();if(PHP_SAPI!=='cli'||!preg_match('/^upms_test_php_money_[0-9]+_restore$/D',$name)||$guard->query('SELECT DATABASE()')->fetchColumn()!==$name||$installer->query('SHOW TABLES')->fetchAll())throw new RuntimeException('UAT6_EMPTY_SYNTHETIC_RESTORE_REQUIRED');
         $definitions=$extension?self::tables():CumulativeProduction::schema()['tables'];foreach(self::order($definitions)as$table)$installer->exec($definitions[$table]);
         $installer->beginTransaction();try{foreach(self::order($definitions)as$table){$columns=$installer->query('SHOW COLUMNS FROM `'.$table.'`')->fetchAll(PDO::FETCH_COLUMN);foreach($s['tables'][$table]['rows']as$row){if(array_keys($row)!==$columns)throw new RuntimeException('UAT6_BACKUP_COLUMNS_REJECTED');$installer->prepare('INSERT INTO `'.$table.'` (`'.implode('`,`',$columns).'`) VALUES('.implode(',',array_fill(0,count($columns),'?')).')')->execute(array_values($row));}}$installer->commit();}catch(\Throwable $e){if($installer->inTransaction())$installer->rollBack();throw$e;}
-        foreach(CumulativeProduction::schema()['guards']as$r){$guard->prepare('SET SESSION sql_mode=?')->execute([$r['sqlMode']]);$guard->exec('CREATE TRIGGER `'.$r['name'].'` '.$r['timing'].' '.$r['event'].' ON `'.$r['table'].'` FOR EACH ROW '.str_replace('__UPMS_RUNTIME__',$runtime,$r['body']));}
+        foreach (CumulativeProduction::schema()['guards'] as $rule) {
+            $body = $rule['name'] === 'upms32_money_accounts_insert' && MoneyAccountCreation::enabled()
+                ? MoneyAccountCreation::guard($runtime)
+                : str_replace('__UPMS_RUNTIME__', $runtime, $rule['body']);
+            $guard->prepare('SET SESSION sql_mode=?')->execute([$rule['sqlMode']]);
+            $guard->exec('CREATE TRIGGER `'.$rule['name'].'` '.$rule['timing'].' '.$rule['event']
+                .' ON `'.$rule['table'].'` FOR EACH ROW '.$body);
+        }
         if($extension)foreach(Uat6Schema::guards($runtime)as$name=>$r)$guard->exec('CREATE TRIGGER `'.$name.'` BEFORE '.$r['event'].' ON `'.$r['table'].'` FOR EACH ROW '.$r['body']);
         $enabled=Uat6Schema::enabled();try{config(['upms.uat6_enabled'=>$extension]);ChequeGuards::verify($guard,$runtime);if($extension)Uat6Schema::verifyGuards($guard,$runtime);}finally{config(['upms.uat6_enabled'=>$enabled]);}
         $copy=$s;foreach(array_keys($definitions)as$table){$rows=self::read($installer,$table);$normalize=static function(array $rows):array{$values=array_map(fn($r)=>BusinessCommand::json(array_map(fn($v)=>$v===null?null:(string)$v,$r)),$rows);sort($values);return$values;};if($normalize($rows)!==$normalize($s['tables'][$table]['rows']))throw new RuntimeException('UAT6_RESTORE_ROWS_CHANGED');$copy['tables'][$table]['rows']=$rows;}

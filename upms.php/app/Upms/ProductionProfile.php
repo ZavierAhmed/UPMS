@@ -77,7 +77,7 @@ final class ProductionProfile
         $inspection = is_array($c) && ($c['schemaContract']??'') === CumulativeProduction::CONTRACT
             && ($c['readinessInspectionApproved']??false) === true && $mode === 'approved-production-runtime';
         $cumulative = is_array($c) && ($c['schemaContract']??'') === CumulativeProduction::CONTRACT
-            && preg_match('/^(?:upms_v2|upms_stage_[0-9]+(?:_restore)?)$/D',$c['schema']??'');
+            && (Uat6Release::isProductionTarget($c) || preg_match('/^(?:upms_v2|upms_stage_[0-9]+(?:_restore)?)$/D',$c['schema']??''));
         $emptyInitialization = $cumulative && $mode === 'one-time-clean-initialization'
             && ($c['cumulativeCleanApproved']??false) === true && ($c['emptyTargetInitializationApproved']??false) === true;
         $recoveryVerification = $cumulative && $mode === 'cumulative-recovery-verification'
@@ -112,7 +112,7 @@ final class ProductionProfile
             return;
         }
         if (($c['schemaContract'] ?? '') === CumulativeProduction::CONTRACT) {
-            if (!preg_match('/^(?:upms_v2|upms_stage_[0-9]+)$/D',$c['schema'])
+            if ((!Uat6Release::isProductionTarget($c) && !preg_match('/^(?:upms_v2|upms_stage_[0-9]+)$/D',$c['schema']))
                 || !preg_match('/^[a-f0-9]{40}$/D',$c['releaseSha']??'')
                 || !is_string($c['cumulativeEvidenceFile']??null)
                 || !preg_match('/^[a-f0-9]{64}$/D',$c['cumulativeEvidenceSha256']??'')) {

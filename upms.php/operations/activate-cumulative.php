@@ -12,6 +12,13 @@ try {
     if (($runtime['schemaContract']??'') !== App\Upms\CumulativeProduction::CONTRACT) {
         throw new RuntimeException('CUMULATIVE_CONTRACT_REQUIRED');
     }
+    if (App\Upms\Uat6Release::isProductionTarget($runtime)) {
+        $app = require dirname(__DIR__).'/bootstrap/app.php';
+        $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        if (realpath((string)config('upms.production_profile')) !== realpath($argv[3])) {
+            throw new RuntimeException('UAT6_PRODUCTION_PROFILE_BINDING_REJECTED');
+        }
+    }
     App\Upms\CumulativeProduction::activate(App\Upms\ProductionConnection::connect($maintenance),
         App\Upms\ProductionConnection::connect($definer),App\Upms\ProductionConnection::connect($runtime),$runtime);
     echo json_encode(['state'=>App\Upms\CumulativeProduction::ACTIVE,'verified'=>true],JSON_THROW_ON_ERROR).PHP_EOL;

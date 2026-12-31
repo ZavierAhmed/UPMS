@@ -23,11 +23,21 @@ try {
         $profiles[$role] = ProductionProfile::load($argv[$offset + 1], 'one-time-clean-initialization');
     }
     $approval = $profiles['installer'];
-    if (($approval['cumulativeCleanApproved'] ?? false) !== true || !preg_match('/^(?:upms_v2|upms_stage_[0-9]+)$/D',$approval['schema'])
+    $uat6Production = App\Upms\Uat6Release::isProductionTarget($approval);
+    if (($approval['cumulativeCleanApproved'] ?? false) !== true || (!$uat6Production && !preg_match('/^(?:upms_v2|upms_stage_[0-9]+)$/D',$approval['schema']))
         || !isset($approval['receiptFile'], $approval['releaseSha'], $approval['targetHash'], $approval['releaseManifestSha256'])) {
         throw new RuntimeException('CUMULATIVE_PRIVATE_APPROVAL_REQUIRED');
     }
     App\Upms\ProductionRelease::verify($approval);
+    if ($uat6Production) {
+        App\Upms\Uat6Release::verifyProduction($approval);
+        $app = require dirname(__DIR__).'/bootstrap/app.php';
+        $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        if (App\Upms\Uat6Schema::enabled() || !App\Upms\MoneyAccountCreation::enabled()
+            || !App\Upms\SharedMoneyAccountCreation::enabled()) {
+            throw new RuntimeException('UAT6_PRODUCTION_INITIALIZATION_CONFIG_REJECTED');
+        }
+    }
     foreach ($profiles as $profile) {
         if ($profile['schema'] !== $approval['schema'] || $profile['reference'] !== $approval['reference']
             || $profile['serverVersion'] !== $approval['serverVersion'] || $profile['serverId'] !== $approval['serverId']) {

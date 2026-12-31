@@ -171,6 +171,10 @@ final class CumulativeProduction
 
     public static function runtime(PDO $pdo, array $profile): void
     {
+        if (Uat6Release::isProductionTarget($profile) && $pdo->query('SELECT state FROM upms_production_migrations WHERE id=1')->fetchColumn() === self::ACTIVE
+            && (!Uat6Schema::enabled() || !MoneyAccountCreation::enabled() || !SharedMoneyAccountCreation::enabled())) {
+            throw new RuntimeException('UAT6_PRODUCTION_FEATURES_REQUIRED');
+        }
         $proof = self::privateEvidence($profile, 'cumulativeEvidence');
         $scope = ['reference' => $profile['reference'],'release' => $profile['releaseSha'],
             'targetHash' => CleanInitialization::target($pdo)];
@@ -238,6 +242,7 @@ final class CumulativeProduction
         }
         $approval = self::privateEvidence($profile, 'activationApproval');
         $recovery = self::privateEvidence($profile, 'recoveryEvidence');
+        $uat6Production = Uat6Release::isProductionTarget($profile);
         foreach ([$approval,$recovery] as $record) {
             if (($record['targetHash']??'') !== $scope['targetHash'] || ($record['release']??'') !== $scope['release']
                 || ($record['reference']??'') !== $scope['reference']) {
@@ -247,9 +252,12 @@ final class CumulativeProduction
         if (($approval['status']??'') !== 'EXPLICIT_CUMULATIVE_ACTIVATION_APPROVED'
             || ($approval['readinessSha256']??'') !== $profile['cumulativeEvidenceSha256']
             || ($approval['recoverySha256']??'') !== $profile['recoveryEvidenceSha256']
-            || ($recovery['format']??'') !== 'UPMS_PRODUCTION_BACKUP_V2'
-            || ($recovery['passed']??false) !== true || ($recovery['restoredTables']??0) !== 47
-            || ($recovery['restoredGuards']??0) !== 133 || ($recovery['tamperRejected']??false) !== true
+            || ($recovery['format']??'') !== ($uat6Production ? Uat6Recovery::FORMAT : ProductionRecoveryV2::FORMAT)
+            || ($recovery['passed']??false) !== true || ($recovery['restoredTables']??0) !== ($uat6Production ? 51 : 47)
+            || ($recovery['restoredGuards']??0) !== ($uat6Production ? 148 : 133) || ($recovery['tamperRejected']??false) !== true
+            || ($uat6Production && (($recovery['allRowsIdentical']??false) !== true
+                || ($recovery['financialReconciliation']??false) !== true
+                || ($recovery['releaseManifestSha256']??null) !== ($profile['releaseManifestSha256']??'')))
             || !preg_match('/^[a-f0-9]{64}$/D',$recovery['archiveSha256']??'')
             || (!self::synthetic($pdo) && ($recovery['independentOwnerRecoveryVerified']??false) !== true)) {
             throw new RuntimeException('CUMULATIVE_ACTIVATION_GATES_REJECTED');
@@ -262,6 +270,15 @@ final class CumulativeProduction
             throw new RuntimeException('CUMULATIVE_PRIVATE_OPERATION_REQUIRED');
         }
         self::runtime($runtime, $profile);
+        $uat6Production = Uat6Release::isProductionTarget($profile);
+        if ($uat6Production) {
+            Uat6Release::verifyProduction($profile);
+            Uat6Schema::verify($runtime);
+            if (!MoneyAccountCreation::enabled() || !SharedMoneyAccountCreation::enabled()) {
+                throw new RuntimeException('UAT6_PRODUCTION_ACCOUNT_CREATION_REQUIRED');
+            }
+            SharedMoneyAccountCreation::baseline($runtime, MoneySchema::accounts(MoneySchema::defaults()));
+        }
         $proof = self::privateEvidence($profile, 'cumulativeEvidence');
         if (CleanInitialization::target($installer) !== CleanInitialization::target($runtime)
             || $installer->query('SELECT CURRENT_USER()')->fetchColumn() !== $proof['accounts']['installer']) {
@@ -278,6 +295,13 @@ final class CumulativeProduction
             CumulativeInitialization::verifyInstalled($installer,$definer,$proof['accounts']);
             $data=ProductionRecoveryV2::lockedBusinessState($installer);
             if ($row['state']===self::READY) {
+                if ($uat6Production) {
+                    foreach (array_keys(Uat6Schema::plan()) as $table) {
+                        if ($table !== 'uat6_migrations' && $installer->query('SELECT * FROM `'.$table.'` FOR UPDATE')->fetch()) {
+                            throw new RuntimeException('UAT6_PRODUCTION_FRESH_ACTIVATION_REQUIRED');
+                        }
+                    }
+                }
                 $catalogs=['upms_production_migrations','identity_guard','permissions','roles','role_permissions',
                     'users','user_roles','identity_audit_events','sessions','login_attempts','v1_control','money_accounts',
                     ...array_keys(self::receipts())];
